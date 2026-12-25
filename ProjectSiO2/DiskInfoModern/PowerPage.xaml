@@ -1,0 +1,60 @@
+﻿<Page
+  x:Class="DiskInfoModern.PowerPage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="12" Padding="24,20">
+        <ComboBox x:Name="DiskSelector" HorizontalAlignment="Stretch" SelectionChanged="OnSelectDisk" />
+        <Border Style="{StaticResource SettingsCard}">
+          <StackPanel Spacing="4">
+            <TextBlock x:Name="AamLabel" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+            <TextBlock x:Name="AamStatus" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Grid>
+              <TextBlock x:Name="AamLow" Style="{StaticResource CaptionTextBlockStyle}" />
+              <TextBlock x:Name="AamHigh" Style="{StaticResource CaptionTextBlockStyle}" HorizontalAlignment="Right" />
+            </Grid>
+            <Slider x:Name="AamSlider" Minimum="128" Maximum="254" AutomationProperties.LabeledBy="{Binding ElementName=AamLabel}" />
+            <Grid>
+              <TextBlock x:Name="AamValue" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button x:Name="DisableAam" MinWidth="100" Click="OnCommand" />
+                <Button x:Name="EnableAam" MinWidth="100" Click="OnCommand" />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource SettingsCard}">
+          <StackPanel Spacing="4">
+            <TextBlock x:Name="ApmLabel" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+            <TextBlock x:Name="ApmStatus" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Grid>
+              <TextBlock x:Name="ApmLow" Style="{StaticResource CaptionTextBlockStyle}" />
+              <TextBlock x:Name="ApmHigh" Style="{StaticResource CaptionTextBlockStyle}" HorizontalAlignment="Right" />
+            </Grid>
+            <Slider x:Name="ApmSlider" Minimum="1" Maximum="254" AutomationProperties.LabeledBy="{Binding ElementName=ApmLabel}" />
+            <Grid>
+              <TextBlock x:Name="ApmValue" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button x:Name="DisableApm" MinWidth="100" Click="OnCommand" />
+                <Button x:Name="EnableApm" MinWidth="100" Click="OnCommand" />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+    <Grid Grid.Row="1" Style="{StaticResource DialogFooter}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock x:Name="ErrorText" VerticalAlignment="Center" TextWrapping="Wrap" />
+      <Button x:Name="CloseButton" Grid.Column="1" MinWidth="108" Style="{StaticResource AccentButtonStyle}" Click="OnCommand" />
+    </Grid>
+  </Grid>
+</Page>

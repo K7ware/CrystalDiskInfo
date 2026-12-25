@@ -1,0 +1,44 @@
+﻿<Page
+  x:Class="DiskInfoModern.GraphOptionsPage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel Padding="24,20" Spacing="16">
+        <ComboBox x:Name="LineSelector" HorizontalAlignment="Stretch" SelectionChanged="OnSelectLine" />
+        <Border Style="{StaticResource SettingsCard}">
+          <ColorPicker x:Name="LineColor" HorizontalAlignment="Center" IsMoreButtonVisible="False"
+                       IsColorChannelTextInputVisible="False" IsHexInputVisible="True" />
+        </Border>
+        <Grid ColumnSpacing="8">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <TextBox x:Name="ImagePath" IsReadOnly="True" />
+          <Button x:Name="BrowseButton" Grid.Column="1" VerticalAlignment="Bottom" Click="OnCommand">
+            <SymbolIcon Symbol="OpenFile" />
+          </Button>
+          <Button x:Name="ClearButton" Grid.Column="2" VerticalAlignment="Bottom" Click="OnCommand">
+            <SymbolIcon Symbol="Clear" />
+          </Button>
+        </Grid>
+      </StackPanel>
+    </ScrollViewer>
+    <Grid Grid.Row="1" Style="{StaticResource DialogFooter}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock x:Name="ErrorText" VerticalAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+      <Button x:Name="ResetButton" Grid.Column="1" MinWidth="104" Click="OnCommand" />
+      <Button x:Name="SaveButton" Grid.Column="2" MinWidth="104" Style="{StaticResource AccentButtonStyle}" Click="OnCommand" />
+    </Grid>
+  </Grid>
+</Page>

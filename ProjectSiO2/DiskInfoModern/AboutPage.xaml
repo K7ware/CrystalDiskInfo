@@ -1,0 +1,36 @@
+﻿<Page
+  x:Class="DiskInfoModern.AboutPage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <Grid Padding="24,0" ColumnSpacing="24" VerticalAlignment="Center">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="96" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <Image Width="96" Height="96">
+        <Image.Source>
+          <BitmapImage UriSource="ms-appx:///CdiResource/DiskInfo.ico" DecodePixelWidth="128" />
+        </Image.Source>
+      </Image>
+      <StackPanel Grid.Column="1" Spacing="3">
+        <TextBlock x:Name="Version" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap">
+          <Run x:Name="ProductName" />
+          <Run x:Name="Prototype" FontSize="14" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </TextBlock>
+        <TextBlock x:Name="Edition" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,0,8" />
+        <TextBlock Text="© 2008-2026 hiyohiyo" />
+        <TextBlock Text="© Kenji Mouri" />
+      </StackPanel>
+    </Grid>
+    <Grid Grid.Row="1" Padding="24,16" Background="{ThemeResource LayerFillColorDefaultBrush}">
+      <TextBlock Text="MIT License" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+      <Button x:Name="CloseButton" MinWidth="112" HorizontalAlignment="Right"
+              Style="{StaticResource AccentButtonStyle}" Click="CloseButtonClick" />
+    </Grid>
+  </Grid>
+</Page>

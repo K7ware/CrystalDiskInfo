@@ -1,0 +1,50 @@
+﻿<Page
+  x:Class="DiskInfoModern.SoundPage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <StackPanel Padding="24,20" Spacing="14">
+      <Grid ColumnSpacing="8">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBox x:Name="FilePath" IsReadOnly="True" />
+        <Button x:Name="BrowseButton" Grid.Column="1" VerticalAlignment="Bottom" Click="OnCommand">
+          <SymbolIcon Symbol="OpenFile" />
+        </Button>
+        <Button x:Name="PlayButton" Grid.Column="2" VerticalAlignment="Bottom" Click="OnCommand">
+          <SymbolIcon Symbol="Play" />
+        </Button>
+      </Grid>
+      <Border Style="{StaticResource SettingsCard}">
+        <Grid ColumnSpacing="16">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="54" />
+          </Grid.ColumnDefinitions>
+          <FontIcon x:Name="VolumeIcon" />
+          <Slider x:Name="VolumeSlider" Grid.Column="1" Minimum="0" Maximum="100" StepFrequency="1" ValueChanged="OnVolumeChanged" />
+          <TextBlock x:Name="VolumeText" Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right" />
+        </Grid>
+      </Border>
+    </StackPanel>
+    <MediaElement x:Name="Preview" Height="0" AutoPlay="False" MediaFailed="OnMediaFailed" />
+    <Grid Grid.Row="1" Style="{StaticResource DialogFooter}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock x:Name="ErrorText" VerticalAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+      <Button x:Name="DefaultButton" Grid.Column="1" MinWidth="108" Click="OnCommand" />
+      <Button x:Name="SaveButton" Grid.Column="2" MinWidth="108" Style="{StaticResource AccentButtonStyle}" Click="OnCommand" />
+    </Grid>
+  </Grid>
+</Page>

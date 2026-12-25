@@ -1,0 +1,25 @@
+﻿<Application
+  x:Class="DiskInfoModern.App"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:local="using:DiskInfoModern">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="ms-appx:///Mile.Xaml.Styles.SunValley.xbf" />
+      </ResourceDictionary.MergedDictionaries>
+      <Style x:Key="SettingsCard" TargetType="Border">
+        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+      </Style>
+      <Style x:Key="DialogFooter" TargetType="Grid">
+        <Setter Property="Padding" Value="24,16" />
+        <Setter Property="ColumnSpacing" Value="12" />
+        <Setter Property="Background" Value="{ThemeResource LayerFillColorDefaultBrush}" />
+      </Style>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

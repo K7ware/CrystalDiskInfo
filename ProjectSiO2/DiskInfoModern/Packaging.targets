@@ -1,0 +1,70 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Run MSBuild BuildAllTargets.proj -t:Packaging to reuse existing Release builds. -->
+  <Target Name="PackageDiskInfoModern">
+    <PropertyGroup>
+      <_Release>$(MileProjectBinariesPath)Release\</_Release>
+      <_PackageName>DiskInfoModern_$(MileProjectVersion)</_PackageName>
+      <_StandardZip Condition="'$(StandardZip)' != ''">$([MSBuild]::NormalizePath('$(MSBuildStartupDirectory)', '$(StandardZip)'))</_StandardZip>
+      <_PackageName Condition="'$(_StandardZip)' != ''">$(_PackageName)_WithHelpers</_PackageName>
+      <_Staging>$(MileProjectObjectsPath)Packaging\$([System.Guid]::NewGuid())\</_Staging>
+      <_Root>$(_Staging)Root\</_Root>
+    </PropertyGroup>
+    <ItemGroup>
+      <_Architecture Include="Win32" Suffix="32" />
+      <_Architecture Include="x64" Suffix="64" />
+      <_Architecture Include="ARM64" Suffix="A64" />
+      <_AppDir Include="@(_Architecture->'$(_Release)%(Identity)\DiskInfoModern\')" />
+    </ItemGroup>
+
+    <!-- Mile.Xaml embeds the application XBFs in the PRI. Only the SunValley
+         dictionary is external. Check that both can be shared by all EXEs. -->
+    <Error Condition="'$(Configuration)' != 'Release' Or '$(DisableEmbeddedXbf)' != 'false'"
+           Text="Packaging requires Release builds with embedded XAML resources." />
+    <GetFileHash Files="@(_AppDir->'%(Identity)DiskInfoModern.pri')">
+      <Output TaskParameter="Items" ItemName="_Pri" />
+    </GetFileHash>
+    <GetFileHash Files="@(_AppDir->'%(Identity)Mile.Xaml.Styles.SunValley.xbf')">
+      <Output TaskParameter="Items" ItemName="_Styles" />
+    </GetFileHash>
+    <Error Condition="@(_Pri->Metadata('FileHash')->Distinct()->Count()) != 1 Or @(_Styles->Metadata('FileHash')->Distinct()->Count()) != 1"
+           Text="The Release resources differ between architectures. Rebuild all three targets." />
+
+    <Copy SourceFiles="@(_AppDir->'%(Identity)DiskInfoModern.exe')"
+          DestinationFiles="@(_AppDir->'$(_Root)DiskInfoModern%(Suffix).exe')" />
+    <Copy SourceFiles="$(OutDir)DiskInfoModern.pri" DestinationFiles="$(_Root)resources.pri" />
+    <Copy SourceFiles="$(OutDir)Mile.Xaml.Styles.SunValley.xbf" DestinationFolder="$(_Root)" />
+    <Copy SourceFiles="@(DiskInfoResource)" DestinationFolder="$(_Root)CdiResource" />
+    <Copy SourceFiles="@(DiskInfoLanguage)" DestinationFolder="$(_Root)CdiResource\language" />
+    <Copy SourceFiles="$(ProjectDir)ReadMe.txt" DestinationFolder="$(_Root)" />
+    <Copy SourceFiles="$(ProjectDir)License.md" DestinationFiles="$(_Root)License\DiskInfoModern-LICENSE.txt" />
+    <Copy SourceFiles="$(DiskInfoDir)LICENSE.txt" DestinationFiles="$(_Root)License\COPYRIGHT.txt" />
+    <Copy SourceFiles="$(CppWinRTPackageDir)LICENSE" DestinationFiles="$(_Root)License\Microsoft.Windows.CppWinRT-LICENSE.txt" />
+    <Copy Condition="'%(PackageReference.Identity)' == 'Mile.Xaml' Or '%(PackageReference.Identity)' == 'Mile.Windows.UniCrt'"
+          SourceFiles="$(NuGetPackageRoot)%(PackageReference.Identity)\%(PackageReference.Version)\License.md"
+          DestinationFiles="$(_Root)License\%(PackageReference.Identity)-LICENSE.txt" />
+
+    <!-- Optional: -p:StandardZip=... selects a trusted, matching Standard Edition ZIP.
+         Keep the helper binaries with their notices, not the legacy UI or launchers. -->
+    <ItemGroup Condition="'$(_StandardZip)' != ''">
+      <_MailFiles Include="CdiResource/AlertMail.exe;CdiResource/AlertMail4.exe;CdiResource/AlertMail48.exe" />
+      <_MailFiles Include="CdiResource/MailKit.dll;CdiResource/MimeKit.dll;CdiResource/System.Buffers.dll" />
+      <_Notices Include="License/MailKit-LICENSE.txt;License/MimeKit-LICENSE.txt;License/libgcc-LICENSE.txt" />
+      <_Notices Include="License/AMD_RC2t7.readme.hash.txt;License/AMD_RC2t7.COPYRIGHT-en.txt;License/AMD_RC2t7.COPYRIGHT-ja.txt" />
+    </ItemGroup>
+    <Unzip Condition="'$(_StandardZip)' != ''" SourceFiles="$(_StandardZip)" DestinationFolder="$(_Root)"
+           Include="@(_MailFiles);@(_Notices);CdiResource/dll/*.dll;License/AMD_RC2t7.version-*.txt" />
+    <ItemGroup Condition="'$(_StandardZip)' != ''">
+      <_Required Include="@(_MailFiles);@(_Notices);CdiResource/dll/AMD_RC2t7x64.dll;CdiResource/dll/AMD_RC2t7x86.dll" />
+    </ItemGroup>
+    <Error Condition="!Exists('$(_Root)%(_Required.Identity)')" Text="Missing %(_Required.Identity) in $(_StandardZip)." />
+
+    <ZipDirectory SourceDirectory="$(_Root)" DestinationFile="$(_Staging)$(_PackageName).zip" />
+    <Copy SourceFiles="$(_Staging)$(_PackageName).zip" DestinationFolder="$(MileProjectOutputPath)" />
+    <Message Importance="high" Text="DiskInfoModern -&gt; $(MileProjectOutputPath)$(_PackageName).zip" />
+    <OnError ExecuteTargets="CleanDiskInfoModernStaging" />
+  </Target>
+  <Target Name="CleanDiskInfoModernStaging" AfterTargets="PackageDiskInfoModern" Condition="'$(_Staging)' != ''">
+    <RemoveDir Directories="$(_Staging)" />
+  </Target>
+</Project>

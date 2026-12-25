@@ -1,0 +1,237 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{33503ADE-29D2-4DE2-ACF6-6F30234F6C15}</ProjectGuid>
+    <ProjectName>DiskInfoModern</ProjectName>
+    <RootNamespace>DiskInfoModern</RootNamespace>
+    <MileProjectType>WindowsApplication</MileProjectType>
+    <MileProjectManifestFile>DiskInfoModern.manifest</MileProjectManifestFile>
+    <MinimalCoreWin>false</MinimalCoreWin>
+    <DefaultLanguage>en-US</DefaultLanguage>
+    <MinimumVisualStudioVersion>15.0</MinimumVisualStudioVersion>
+    <AppContainerApplication>false</AppContainerApplication>
+    <AppxPackage>false</AppxPackage>
+    <ApplicationType>Windows Store</ApplicationType>
+    <ApplicationTypeRevision>10.0</ApplicationTypeRevision>
+    <WindowsTargetPlatformMinVersion>10.0.19041.0</WindowsTargetPlatformMinVersion>
+    <MileProjectEnableCppWinRTSupport>true</MileProjectEnableCppWinRTSupport>
+    <MileUniCrtDisableRuntimeDebuggingFeature>true</MileUniCrtDisableRuntimeDebuggingFeature>
+    <MileProjectUseProjectProperties>true</MileProjectUseProjectProperties>
+    <MileProjectCompanyName>hiyohiyo, Kenji Mouri</MileProjectCompanyName>
+    <MileProjectFileDescription>DiskInfoModern</MileProjectFileDescription>
+    <MileProjectInternalName>DiskInfoModern</MileProjectInternalName>
+    <MileProjectLegalCopyright>© 2008-2026 hiyohiyo, © Kenji Mouri. All rights reserved.</MileProjectLegalCopyright>
+    <MileProjectOriginalFilename>DiskInfoModern.exe</MileProjectOriginalFilename>
+    <MileProjectProductName>DiskInfoModern</MileProjectProductName>
+    <MileProjectVersion>9.9.6.0</MileProjectVersion>
+  </PropertyGroup>
+  <Import Sdk="Mile.Project.Configurations" Project="Mile.Project.Platform.x86.props" />
+  <Import Sdk="Mile.Project.Configurations" Project="Mile.Project.Platform.x64.props" />
+  <Import Sdk="Mile.Project.Configurations" Project="Mile.Project.Platform.ARM64.props" />
+  <Import Sdk="Mile.Project.Configurations" Project="Mile.Project.Cpp.Default.props" />
+  <Import Sdk="Mile.Project.Configurations" Project="Mile.Project.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="PropertySheet.props" />
+  </ImportGroup>
+  <PropertyGroup>
+    <OutDir>$(MileProjectBinariesPath)$(Configuration)\$(Platform)\$(ProjectName)\</OutDir>
+    <DiskInfoDir>$(ProjectDir)..\..\</DiskInfoDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(DiskInfoDir);$(DiskInfoDir)Priscilla;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)' == 'Debug'">MultiThreadedDebug</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)' == 'Release'">MultiThreaded</RuntimeLibrary>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup>
+    <Link>
+      <AdditionalDependencies>runtimeobject.lib;cfgmgr32.lib;comctl32.lib;shcore.lib;shlwapi.lib;windowscodecs.lib;taskschd.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClInclude Include="pch.h" />
+    <ClInclude Include="stdafx.h" />
+    <ClInclude Include="DiskData.h" />
+    <ClInclude Include="DiskInfoDefaults.h" />
+    <ClInclude Include="DiskInfoSigners.h" />
+    <ClInclude Include="DiskInfoUsb.h" />
+    <ClInclude Include="History.h" />
+    <ClInclude Include="Desktop.h" />
+    <ClInclude Include="Settings.h" />
+    <ClInclude Include="GraphPage.h">
+      <DependentUpon>GraphPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="GraphOptionsPage.h">
+      <DependentUpon>GraphOptionsPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="Utils.h" />
+    <ClInclude Include="AlarmPage.h">
+      <DependentUpon>AlarmPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="PowerPage.h">
+      <DependentUpon>PowerPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="FontPage.h">
+      <DependentUpon>FontPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="SoundPage.h">
+      <DependentUpon>SoundPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="AboutPage.h">
+      <DependentUpon>AboutPage.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="App.h">
+      <DependentUpon>App.xaml</DependentUpon>
+    </ClInclude>
+    <ClInclude Include="MainPage.h">
+      <DependentUpon>MainPage.xaml</DependentUpon>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml">
+      <SubType>Designer</SubType>
+    </ApplicationDefinition>
+    <Page Include="AlarmPage.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="PowerPage.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="GraphPage.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="GraphOptionsPage.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="FontPage.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="SoundPage.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="AboutPage.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="MainPage.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="pch.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="DiskData.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="App.cpp">
+      <DependentUpon>App.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="Settings.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Monitoring.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Report.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Desktop.cpp" />
+    <ClCompile Include="MainPageMenus.cpp" />
+    <ClCompile Include="Utils.cpp" />
+    <ClCompile Include="AlarmPage.cpp">
+      <DependentUpon>AlarmPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="PowerPage.cpp">
+      <DependentUpon>PowerPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="History.cpp" />
+    <ClCompile Include="GraphPage.cpp">
+      <DependentUpon>GraphPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="GraphOptionsPage.cpp">
+      <DependentUpon>GraphOptionsPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="FontPage.cpp">
+      <DependentUpon>FontPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="SoundPage.cpp">
+      <DependentUpon>SoundPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="AboutPage.cpp">
+      <DependentUpon>AboutPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="MainPage.cpp">
+      <DependentUpon>MainPage.xaml</DependentUpon>
+    </ClCompile>
+    <ClCompile Include="$(GeneratedFilesDir)module.g.cpp" />
+    <ClCompile Include="WinMain.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <DiskInfoSource Include="$(DiskInfoDir)AtaSmart.cpp" />
+    <DiskInfoSource Include="$(DiskInfoDir)NVMeInterpreter.cpp" />
+    <DiskInfoSource Include="$(DiskInfoDir)SlotSpeedGetter.cpp" />
+    <DiskInfoSource Include="$(DiskInfoDir)Priscilla\OsInfoFx.cpp" />
+    <DiskInfoSource Include="$(DiskInfoDir)Priscilla\UtilityFx.cpp" />
+    <ClCompile Include="@(DiskInfoSource)">
+      <AdditionalIncludeDirectories>$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DisableSpecificWarnings>4996;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+      <ConformanceMode>false</ConformanceMode>
+      <LanguageStandard>stdcpp14</LanguageStandard>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Midl Include="App.idl">
+      <DependentUpon>App.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="AlarmPage.idl">
+      <DependentUpon>AlarmPage.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="PowerPage.idl">
+      <DependentUpon>PowerPage.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="GraphPage.idl">
+      <DependentUpon>GraphPage.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="GraphOptionsPage.idl">
+      <DependentUpon>GraphOptionsPage.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="FontPage.idl">
+      <DependentUpon>FontPage.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="SoundPage.idl">
+      <DependentUpon>SoundPage.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="AboutPage.idl">
+      <DependentUpon>AboutPage.xaml</DependentUpon>
+    </Midl>
+    <Midl Include="MainPage.idl">
+      <DependentUpon>MainPage.xaml</DependentUpon>
+    </Midl>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="PropertySheet.props" />
+  </ItemGroup>
+  <ItemGroup>
+    <Manifest Include="DiskInfoModern.manifest" />
+    <ResourceCompile Include="DiskInfoModern.rc" />
+    <DiskInfoResource Include="$(DiskInfoDir)resN\DiskInfo.ico;$(DiskInfoDir)res\001soundkenjin.opus" />
+    <DiskInfoLanguage Include="$(DiskInfoDir)Language\*.lang" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Mile.Windows.UniCrt">
+      <Version>1.2.410</Version>
+    </PackageReference>
+    <PackageReference Include="Mile.Xaml">
+      <Version>2.5.1616</Version>
+    </PackageReference>
+  </ItemGroup>
+  <Import Sdk="Mile.Project.Configurations" Project="Mile.Project.Cpp.targets" />
+  <Import Project="Packaging.targets" />
+  <Target Name="CopyDiskInfoResources" AfterTargets="Build">
+    <Copy SourceFiles="@(DiskInfoResource)" DestinationFolder="$(OutDir)CdiResource" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(DiskInfoLanguage)" DestinationFolder="$(OutDir)CdiResource\language" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

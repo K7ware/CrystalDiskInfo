@@ -1,0 +1,8 @@
+﻿namespace DiskInfoModern
+{
+    [default_interface]
+    runtimeclass FontPage : Windows.UI.Xaml.Controls.Page
+    {
+        FontPage();
+    }
+}

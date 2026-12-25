@@ -1,0 +1,8 @@
+﻿namespace DiskInfoModern
+{
+    [default_interface]
+    runtimeclass SoundPage : Windows.UI.Xaml.Controls.Page
+    {
+        SoundPage();
+    }
+}

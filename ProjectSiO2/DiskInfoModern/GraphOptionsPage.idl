@@ -1,0 +1,8 @@
+﻿namespace DiskInfoModern
+{
+    [default_interface]
+    runtimeclass GraphOptionsPage : Windows.UI.Xaml.Controls.Page
+    {
+        GraphOptionsPage();
+    }
+}

@@ -1,0 +1,8 @@
+﻿<Solution>
+  <Configurations>
+    <Platform Name="x86" />
+    <Platform Name="x64" />
+    <Platform Name="ARM64" />
+  </Configurations>
+  <Project Path="DiskInfoModern/DiskInfoModern.vcxproj" Id="33503ade-29d2-4de2-acf6-6f30234f6c15" />
+</Solution>

@@ -1,0 +1,303 @@
+﻿<Page
+  x:Class="DiskInfoModern.MainPage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  d:DesignWidth="800"
+  d:DesignHeight="704"
+  Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
+  mc:Ignorable="d">
+  <Page.Resources>
+    <SolidColorBrush x:Key="Good" Color="#2798E7" />
+    <SolidColorBrush x:Key="GoodGreen" Color="#29B66F" />
+    <SolidColorBrush x:Key="Caution" Color="#EAA20C" />
+    <SolidColorBrush x:Key="Bad" Color="#F25757" />
+    <SolidColorBrush x:Key="Unknown" Color="#8B929B" />
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+      <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style x:Key="LabelText" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
+      <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="Cell" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="TextAlignment" Value="Right" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <DataTemplate x:Key="DiskButton">
+      <Button Padding="0" HorizontalContentAlignment="Stretch">
+        <Grid Width="136" Height="52">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="30" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Ellipse x:Name="Dot" Width="10" Height="10" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+            <TextBlock x:Name="Drive" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="Summary" Style="{StaticResource CaptionTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <Border x:Name="Selection" Grid.ColumnSpan="2" HorizontalAlignment="Center"
+                  VerticalAlignment="Bottom" CornerRadius="2" Width="36" Height="3" />
+        </Grid>
+      </Button>
+    </DataTemplate>
+    <DataTemplate x:Key="DiskField">
+      <Grid Height="28" ColumnSpacing="8">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="112" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <TextBlock x:Name="Label" Style="{StaticResource LabelText}" />
+        <TextBlock x:Name="Value" Grid.Column="1" VerticalAlignment="Center"
+                   IsTextSelectionEnabled="True" TextTrimming="CharacterEllipsis" />
+      </Grid>
+    </DataTemplate>
+    <DataTemplate x:Key="SmartRow">
+      <Grid Height="34" Padding="16,0" ColumnSpacing="12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="10" />
+          <ColumnDefinition Width="28" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="68" />
+          <ColumnDefinition Width="58" />
+          <ColumnDefinition Width="80" />
+          <ColumnDefinition Width="146" />
+        </Grid.ColumnDefinitions>
+        <Ellipse x:Name="Dot" Width="9" Height="9" />
+        <TextBlock x:Name="Id" Grid.Column="1" Style="{StaticResource Cell}" TextAlignment="Left" />
+        <TextBlock x:Name="Name" Grid.Column="2" Style="{StaticResource Cell}" TextAlignment="Left" />
+        <TextBlock x:Name="Current" Grid.Column="3" Style="{StaticResource Cell}" />
+        <TextBlock x:Name="Worst" Grid.Column="4" Style="{StaticResource Cell}" />
+        <TextBlock x:Name="Threshold" Grid.Column="5" Style="{StaticResource Cell}" />
+        <TextBlock x:Name="Raw" Grid.Column="6" Style="{StaticResource Cell}" />
+      </Grid>
+    </DataTemplate>
+  </Page.Resources>
+  <Page.KeyboardAccelerators>
+    <KeyboardAccelerator Key="F1" Invoked="OnAccelerator" />
+    <KeyboardAccelerator Key="T" Modifiers="Control" Invoked="OnAccelerator" />
+    <KeyboardAccelerator Key="S" Modifiers="Control" Invoked="OnAccelerator" />
+    <KeyboardAccelerator Key="C" Modifiers="Control,Shift" Invoked="OnAccelerator" />
+    <KeyboardAccelerator Key="F5" Invoked="OnAccelerator" />
+    <KeyboardAccelerator Key="F6" Invoked="OnAccelerator" />
+    <KeyboardAccelerator Key="C" Modifiers="Control" Invoked="OnAccelerator" />
+  </Page.KeyboardAccelerators>
+  <Grid x:Name="ContentColumn">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <Grid Margin="8,0,16,4">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <MenuBar Background="Transparent" HorizontalAlignment="Left">
+        <MenuBarItem x:Name="FileMenu">
+          <MenuFlyoutItem x:Name="SaveTextItem" Click="OnCommand" KeyboardAcceleratorTextOverride="Ctrl+T" />
+          <MenuFlyoutItem x:Name="SaveImageItem" Click="OnCommand" KeyboardAcceleratorTextOverride="Ctrl+S" />
+          <MenuFlyoutSeparator />
+          <MenuFlyoutItem x:Name="ExitItem" Click="OnCommand" />
+        </MenuBarItem>
+        <MenuBarItem x:Name="EditMenu">
+          <MenuFlyoutItem x:Name="CopyItem" Click="OnCommand" Icon="Copy" KeyboardAcceleratorTextOverride="Ctrl+Shift+C" />
+          <MenuFlyoutSubItem x:Name="CopyOptionsMenu">
+            <ToggleMenuFlyoutItem x:Name="IdentifyItem" Text="IDENTIFY_DEVICE" />
+            <ToggleMenuFlyoutItem x:Name="SmartDataItem" Text="SMART_READ_DATA" />
+            <ToggleMenuFlyoutItem x:Name="SmartThresholdItem" Text="SMART_READ_THRESHOLD" />
+            <MenuFlyoutSeparator />
+            <ToggleMenuFlyoutItem x:Name="AsciiItem" />
+          </MenuFlyoutSubItem>
+        </MenuBarItem>
+        <MenuBarItem x:Name="FunctionMenu">
+          <MenuFlyoutItem x:Name="RefreshItem" Click="OnCommand" Icon="Refresh" KeyboardAcceleratorTextOverride="F5" />
+          <MenuFlyoutSubItem x:Name="RefreshMenu" />
+          <MenuFlyoutSubItem x:Name="TargetMenu">
+            <MenuFlyoutItem x:Name="TargetAllItem" Click="OnCommand" />
+            <MenuFlyoutItem x:Name="TargetNoneItem" Click="OnCommand" />
+            <MenuFlyoutSeparator />
+          </MenuFlyoutSubItem>
+          <MenuFlyoutItem x:Name="RescanItem" Click="OnCommand" KeyboardAcceleratorTextOverride="F6" />
+          <MenuFlyoutSeparator />
+          <MenuFlyoutItem x:Name="GraphItem" Click="OnCommand" />
+          <MenuFlyoutSeparator />
+          <ToggleMenuFlyoutItem x:Name="HideSerialItem" />
+          <ToggleMenuFlyoutItem x:Name="ResidentItem" />
+          <ToggleMenuFlyoutItem x:Name="StartupItem" Click="OnCommand" />
+          <MenuFlyoutSeparator />
+          <MenuFlyoutSubItem x:Name="AlertMenu">
+            <ToggleMenuFlyoutItem x:Name="MailItem" />
+            <MenuFlyoutItem x:Name="MailSettingsItem" Click="OnCommand" />
+            <ToggleMenuFlyoutItem x:Name="AlertItem" />
+            <MenuFlyoutItem x:Name="SoundItem" Click="OnCommand" Icon="Volume" />
+            <ToggleMenuFlyoutItem x:Name="EventItem" />
+          </MenuFlyoutSubItem>
+          <MenuFlyoutSubItem x:Name="AdvancedMenu">
+            <MenuFlyoutItem x:Name="PowerItem" Click="OnCommand" />
+            <ToggleMenuFlyoutItem x:Name="AutoPowerItem" />
+            <MenuFlyoutItem x:Name="HealthItem" Click="OnCommand" />
+            <MenuFlyoutItem x:Name="TemperatureItem" Click="OnCommand" />
+            <MenuFlyoutSeparator />
+            <MenuFlyoutSubItem x:Name="TemperatureMenu" />
+            <MenuFlyoutSubItem x:Name="DetectionMenu" />
+            <MenuFlyoutSubItem x:Name="RawMenu" />
+            <MenuFlyoutSubItem x:Name="WaitMenu" />
+            <MenuFlyoutSubItem x:Name="ResidentMenu" />
+            <MenuFlyoutSubItem x:Name="SortMenu" />
+            <MenuFlyoutSubItem x:Name="DriveCountMenu" />
+            <MenuFlyoutSeparator />
+            <ToggleMenuFlyoutItem x:Name="SearchItem" />
+            <ToggleMenuFlyoutItem x:Name="PassThroughItem" Text="ATA_PASS_THROUGH" />
+            <MenuFlyoutSubItem x:Name="UsbMenu" Text="USB/IEEE 1394" />
+            <MenuFlyoutSubItem x:Name="CsmiMenu" Text="Intel/AMD RAID (CSMI)" />
+            <ToggleMenuFlyoutItem x:Name="AmdItem" Text="AMD RAIDXpert2 (AMD_RC2t7)" />
+            <ToggleMenuFlyoutItem x:Name="MegaRaidItem" Text="MegaRAID" />
+            <ToggleMenuFlyoutItem x:Name="VrocItem" Text="Intel VROC" />
+            <MenuFlyoutSeparator />
+            <ToggleMenuFlyoutItem x:Name="GadgetItem" />
+            <MenuFlyoutSeparator />
+            <ToggleMenuFlyoutItem x:Name="HideSmartItem" />
+            <ToggleMenuFlyoutItem x:Name="HideNoSmartItem" />
+            <ToggleMenuFlyoutItem x:Name="HideRaidItem" />
+          </MenuFlyoutSubItem>
+          <MenuFlyoutSubItem x:Name="WorkaroundMenu">
+            <ToggleMenuFlyoutItem x:Name="SamsungItem" Text="[Firmware Bug] SAMSUNG HD155UI/HD204UI" />
+            <ToggleMenuFlyoutItem x:Name="IgnoreC4Item" />
+          </MenuFlyoutSubItem>
+          <MenuFlyoutSeparator />
+          <MenuFlyoutItem x:Name="DiskManagementItem" Click="OnCommand" />
+          <MenuFlyoutItem x:Name="DeviceManagerItem" Click="OnCommand" />
+        </MenuBarItem>
+        <MenuBarItem x:Name="ThemeMenu">
+          <MenuFlyoutSubItem x:Name="ZoomMenu" />
+          <ToggleMenuFlyoutItem x:Name="GreenItem" />
+          <MenuFlyoutItem x:Name="FontItem" Icon="Font" Click="OnCommand" />
+          <MenuFlyoutSeparator />
+          <MenuFlyoutSubItem x:Name="AppearanceMenu" />
+        </MenuBarItem>
+        <MenuBarItem x:Name="DiskMenu" />
+        <MenuBarItem x:Name="HelpMenu">
+          <MenuFlyoutItem x:Name="HelpItem" Click="OnCommand" KeyboardAcceleratorTextOverride="F1" />
+          <MenuFlyoutItem x:Name="WebsiteItem" Text="Crystal Dew World [Web]" Click="OnCommand" />
+          <MenuFlyoutItem x:Name="WikipediaItem" Click="OnCommand" />
+          <MenuFlyoutSeparator />
+          <MenuFlyoutItem x:Name="AboutItem" Click="OnCommand" />
+        </MenuBarItem>
+        <MenuBarItem x:Name="LanguageMenu">
+          <MenuFlyoutSubItem x:Name="LanguageFirst" Text="A–N" />
+          <MenuFlyoutSubItem x:Name="LanguageLast" Text="O–Z" />
+          <MenuFlyoutSeparator />
+          <ToggleMenuFlyoutItem x:Name="SmartEnglishItem" />
+        </MenuBarItem>
+      </MenuBar>
+      <Button x:Name="RefreshButton" Grid.Column="1" Background="Transparent" BorderThickness="0"
+              VerticalAlignment="Center" Click="OnCommand">
+        <FontIcon Glyph="&#xE72C;" FontSize="16" />
+      </Button>
+    </Grid>
+    <MediaElement x:Name="AlertPlayer" Height="0" AutoPlay="False" />
+    <ScrollViewer Grid.Row="1" x:Name="Viewport" HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Auto"
+                  VerticalScrollBarVisibility="Auto" SizeChanged="OnViewportChanged">
+      <Grid x:Name="Extent" HorizontalAlignment="Left" VerticalAlignment="Top">
+        <Grid x:Name="Dashboard" Padding="16,0,16,16" HorizontalAlignment="Left" VerticalAlignment="Top">
+          <Grid.RenderTransform>
+            <ScaleTransform x:Name="Scale" />
+          </Grid.RenderTransform>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+          <Grid Margin="0,4,0,12">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="PreviousButton" Margin="0,0,8,0" Click="OnCommand"><FontIcon Glyph="&#xE76B;" /></Button>
+            <ScrollViewer x:Name="DriveScroller" Grid.Column="1" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled"
+                          HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Auto">
+              <StackPanel x:Name="DriveBar" Orientation="Horizontal" Spacing="8" />
+            </ScrollViewer>
+            <Button x:Name="NextButton" Grid.Column="2" Margin="8,0,0,0" Click="OnCommand"><FontIcon Glyph="&#xE76C;" /></Button>
+          </Grid>
+          <Border Grid.Row="1" Style="{StaticResource Card}" Padding="20,12,20,16" Margin="0,0,0,12">
+            <Grid RowSpacing="12">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+              </Grid.RowDefinitions>
+              <TextBlock x:Name="Model" Style="{StaticResource SubtitleTextBlockStyle}"
+                         TextAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <Grid Grid.Row="1" ColumnSpacing="24">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="144" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="236" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid Grid.RowSpan="2" RowSpacing="8">
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="*" />
+                  </Grid.RowDefinitions>
+                  <Border x:Name="HealthPanel" CornerRadius="6" Opacity="0.14" />
+                  <StackPanel VerticalAlignment="Center" Spacing="3" Padding="8,0">
+                    <TextBlock x:Name="HealthLabel" Style="{StaticResource LabelText}" TextAlignment="Center" />
+                    <TextBlock x:Name="Health" Style="{StaticResource SubtitleTextBlockStyle}" TextAlignment="Center" />
+                    <TextBlock x:Name="Life" Style="{StaticResource BodyStrongTextBlockStyle}" TextAlignment="Center" />
+                  </StackPanel>
+                  <Button x:Name="HealthButton" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                          Background="Transparent" BorderThickness="0" CornerRadius="6" Click="OnCommand" />
+                  <Border x:Name="TemperaturePanel" Grid.Row="1" CornerRadius="6" Opacity="0.14" />
+                  <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="4" Padding="8,0">
+                    <TextBlock x:Name="TemperatureLabel" Style="{StaticResource LabelText}" TextAlignment="Center" />
+                    <TextBlock x:Name="Temperature" FontWeight="SemiBold" FontSize="24" TextAlignment="Center" />
+                  </StackPanel>
+                  <Button x:Name="TemperatureButton" Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                          Background="Transparent" BorderThickness="0" CornerRadius="6" Click="OnCommand" />
+                </Grid>
+                <StackPanel x:Name="Identity" Grid.Column="1" />
+                <StackPanel x:Name="Counters" Grid.Column="2" />
+                <StackPanel x:Name="Capabilities" Grid.Column="1" Grid.Row="1" Grid.ColumnSpan="2" />
+              </Grid>
+            </Grid>
+          </Border>
+          <Border x:Name="SmartCard" Grid.Row="2" Style="{StaticResource Card}" VerticalAlignment="Top">
+            <Grid>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+              </Grid.RowDefinitions>
+              <ContentControl x:Name="SmartHeader" HorizontalContentAlignment="Stretch"
+                              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                              BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" />
+              <ListView x:Name="SmartTable" Grid.Row="1">
+                <ListView.ItemContainerStyle>
+                  <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="MinHeight" Value="34" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Margin" Value="0" />
+                  </Style>
+                </ListView.ItemContainerStyle>
+              </ListView>
+            </Grid>
+          </Border>
+        </Grid>
+      </Grid>
+    </ScrollViewer>
+    <Button x:Name="ErrorMessage" Grid.Row="1" Margin="16" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+            Visibility="Collapsed" Click="OnCommand" />
+  </Grid>
+</Page>
