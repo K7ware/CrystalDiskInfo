@@ -11,7 +11,6 @@
 
 class CSliderCtrlFx : public CSliderCtrl
 {
-	DECLARE_DYNAMIC(CSliderCtrlFx)
 
 public:
 	CSliderCtrlFx();

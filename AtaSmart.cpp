@@ -773,7 +773,7 @@ VOID CAtaSmart::Init(BOOL useWmi, BOOL advancedDiskSearch, PBOOL flagChangeDisk,
 	FlagNvidiaController = FALSE;
 	FlagMarvellController = FALSE;
 
-	CArray<DISK_POSITION, DISK_POSITION> previous;
+	CArrayFx<DISK_POSITION> previous;
 	
 	if(flagChangeDisk != NULL)
 	{
@@ -896,7 +896,7 @@ VOID CAtaSmart::Init(BOOL useWmi, BOOL advancedDiskSearch, PBOOL flagChangeDisk,
 
 		if (IsEnabledWmi)
 		{
-			CStringArray csa;
+			CArrayFx<CString> csa;
 			CString temp, cstr, cstr1, cstr2;
 
 			try // Workaround for AMD RAIDXpert2 
@@ -927,11 +927,12 @@ VOID CAtaSmart::Init(BOOL useWmi, BOOL advancedDiskSearch, PBOOL flagChangeDisk,
 						{
 							DebugPrint(deviceName + L" " + driverVersion);
 							CString cstr;
-							int major = 0, minor = 0, revision = 0, build = 0;
-							AfxExtractSubString(cstr, driverVersion, 0, L'.'); 	major = _wtoi(cstr);
-							AfxExtractSubString(cstr, driverVersion, 1, L'.'); 	minor = _wtoi(cstr);
-							AfxExtractSubString(cstr, driverVersion, 2, L'.'); 	revision = _wtoi(cstr);
-							AfxExtractSubString(cstr, driverVersion, 3, L'.'); 	build = _wtoi(cstr);
+							CArrayFx<CString> version;
+							SplitCString(driverVersion, L".", version);
+							int major = version.GetCount() > 0 ? _wtoi(version[0]) : 0;
+							int minor = version.GetCount() > 1 ? _wtoi(version[1]) : 0;
+							int revision = version.GetCount() > 2 ? _wtoi(version[2]) : 0;
+							int build = version.GetCount() > 3 ? _wtoi(version[3]) : 0;
 
 							AmdRaidDriverVersion = major * 10 + minor;
 							cstr.Format(L"driverVersion=%d.%d.%d.%d", major, minor, revision, build);
@@ -10733,7 +10734,7 @@ BOOL CAtaSmart::AddDiskCsmi(INT scsiPort)
 	}
 
 //	CArray<CSMI_SAS_RAID_DRIVES, CSMI_SAS_RAID_DRIVES> raidDrives;
-	CArray<UCHAR, UCHAR> raidDrives;
+	CArrayFx<UCHAR> raidDrives;
 
 	DWORD size = sizeof(CSMI_SAS_RAID_CONFIG_BUFFER) + sizeof(CSMI_SAS_RAID_DRIVES) * raidInfoBuf.Information.uNumRaidSets * raidInfoBuf.Information.uMaxDrivesPerSet;
 	PCSMI_SAS_RAID_CONFIG_BUFFER buf = (PCSMI_SAS_RAID_CONFIG_BUFFER)VirtualAlloc(NULL, size, MEM_COMMIT, PAGE_READWRITE);

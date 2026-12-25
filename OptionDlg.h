@@ -8,10 +8,10 @@
 #pragma once
 
 #include "AtaSmart.h"
+#include "DHtmlMainDialog.h"
 
 class COptionDlg : public CDHtmlDialogEx
 {
-	DECLARE_DYNCREATE(COptionDlg)
 
 	static const int SIZE_X = 480;
 	static const int SIZE_Y = 580;

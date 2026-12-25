@@ -50,7 +50,6 @@ CEditFx::~CEditFx()
 {
 }
 
-IMPLEMENT_DYNAMIC(CEditFx, CEdit)
 
 BEGIN_MESSAGE_MAP(CEditFx, CEdit)
 	//{{AFX_MSG_MAP(CEditFx)
@@ -126,7 +125,7 @@ BOOL CEditFx::InitControl(int x, int y, int width, int height, double zoomRatio,
 		m_CtrlImage.Destroy();
 		m_CtrlImage.Create(m_CtrlSize.cx, m_CtrlSize.cy * m_ImageCount, 32);
 		m_CtrlBitmap.Detach();
-		m_CtrlBitmap.Attach((HBITMAP)m_CtrlImage);
+		m_CtrlBitmap.Attach((HBITMAP)m_CtrlImage, FALSE);
 		DWORD length = m_CtrlSize.cx * m_CtrlSize.cy * m_ImageCount * 4;
 		BYTE* bitmapBits = new BYTE[length];
 		m_CtrlBitmap.GetBitmapBits(length, bitmapBits);
@@ -186,7 +185,7 @@ void CEditFx::SetMargin(int top, int left, int bottom, int right, double zoomRat
 	m_Margin.bottom = (int)(bottom * zoomRatio);
 	m_Margin.right = (int)(right * zoomRatio);
 
-	if (GetWindowLongPtr(m_hWnd, GWL_STYLE) & ES_MULTILINE)
+	if (GetStyle() & ES_MULTILINE)
 	{
 		CRect rectGet, rectSet;
 		GetRect(rectGet);
@@ -325,7 +324,7 @@ BOOL CEditFx::LoadBitmap(HBITMAP hBitmap)
 	if (m_bHighContrast) { return FALSE; }
 
 	m_CtrlBitmap.Detach();
-	m_CtrlBitmap.Attach(hBitmap);
+	m_CtrlBitmap.Attach(hBitmap, FALSE);
 
 	return SetBitmap(m_CtrlBitmap);
 }
@@ -379,7 +378,7 @@ void CEditFx::LoadCtrlBk(CDC* drawDC)
 
 		if (!m_bBkLoad)
 		{
-			CBitmap* pOldBitmap;
+			HGDIOBJ pOldBitmap;
 			CDC* pMemDC = new CDC;
 			pMemDC->CreateCompatibleDC(drawDC);
 			pOldBitmap = pMemDC->SelectObject(&m_BkBitmap);
@@ -400,6 +399,7 @@ void CEditFx::SetupControlImage(CBitmap& bkBitmap, CBitmap& ctrlBitmap)
 	{
 		if (m_CtrlImage.GetBPP() == 32)
 		{
+			CBitmap bitmap32;
 			CBitmap* bk32Bitmap;
 			CImage bk32Image;
 			if (color == 32)
@@ -410,7 +410,8 @@ void CEditFx::SetupControlImage(CBitmap& bkBitmap, CBitmap& ctrlBitmap)
 			{
 				bk32Image.Create(m_CtrlSize.cx, m_CtrlSize.cy, 32);
 				::BitBlt(bk32Image.GetDC(), 0, 0, m_CtrlSize.cx, m_CtrlSize.cy, *m_BkDC, m_X, m_Y, SRCCOPY);
-				bk32Bitmap = CBitmap::FromHandle((HBITMAP)bk32Image);
+				bitmap32.Attach((HBITMAP)bk32Image, FALSE);
+				bk32Bitmap = &bitmap32;
 				bk32Image.ReleaseDC();
 			}
 
@@ -618,12 +619,4 @@ void CEditFx::InitToolTip()
 		m_ToolTip.SetDelayTime(TTDT_INITIAL, 500);
 		m_ToolTip.SetDelayTime(TTDT_RESHOW, 100);
 	}
-}
-
-BOOL CEditFx::PreTranslateMessage(MSG* pMsg)
-{
-	InitToolTip();
-	m_ToolTip.RelayEvent(pMsg);
-
-	return CEdit::PreTranslateMessage(pMsg);
 }

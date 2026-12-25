@@ -133,9 +133,8 @@ BOOL CDialogFx::Create(UINT nIDTemplate, CWnd* pDlgWnd, UINT menuId, CWnd* pPare
 int CDialogFx::GetDpi()
 {
 	INT dpi = 96;
-	CDC* pDC = GetDC();
-	dpi = GetDeviceCaps(pDC->m_hDC, LOGPIXELSY);
-	ReleaseDC(pDC);
+	CClientDC dc(this);
+	dpi = dc.GetDeviceCaps(LOGPIXELSY);
 
 	HMODULE hModule = GetModuleHandle(_T("Shcore.dll"));
 	if (hModule)
@@ -163,7 +162,7 @@ BOOL CDialogFx::OnInitDialog()
 
 	m_bHighContrast = IsHighContrast();
 	m_Dpi = GetDpi();
-	m_hAccelerator = ::LoadAccelerators(AfxGetInstanceHandle(), MAKEINTRESOURCE(IDR_ACCELERATOR));
+	m_hAccelerator = ::LoadAccelerators(_AtlBaseModule.GetModuleInstance(), MAKEINTRESOURCE(IDR_ACCELERATOR));
 
 	// m_bInitializing = FALSE;
 
@@ -172,8 +171,6 @@ BOOL CDialogFx::OnInitDialog()
 
 void CDialogFx::OnSize(UINT nType, int cx, int cy)
 {
-	CDialog::OnSize(nType, cx, cy);
-
 	if (nType == SIZE_RESTORED)
 	{
 		UpdateBackground(TRUE, FALSE);
@@ -287,8 +284,9 @@ void CDialogFx::UpdateBackground(BOOL resize, BOOL bDarkMode)
 	if (resize) { m_ZoomRatio = ratio; }
 #endif
 
-	CDC* pWndDC = GetDC();
-	if (!pWndDC) { return; }
+	CClientDC dc(this);
+	CDC* pWndDC = &dc;
+	if (!dc.GetSafeHdc()) { return; }
 	if (!m_hPal && (pWndDC->GetDeviceCaps(RASTERCAPS) & RC_PALETTE))
 	{
 		m_hPal = CreateHalftonePalette(pWndDC->GetSafeHdc());
@@ -351,7 +349,6 @@ void CDialogFx::UpdateBackground(BOOL resize, BOOL bDarkMode)
 		srcBitmap.Destroy();
 		if (m_bBkImage)
 		{
-			ReleaseDC(pWndDC);
 			m_BrushDlg.DeleteObject();
 			m_BrushDlg.CreatePatternBrush(&m_BkBitmap);
 			return;
@@ -392,7 +389,6 @@ void CDialogFx::UpdateBackground(BOOL resize, BOOL bDarkMode)
 			m_BkDC.FillRect(&rect, &m_BrushDlg);
 		}
 	}
-	ReleaseDC(pWndDC);
 }
 
 void CDialogFx::SetWindowTitle(CString title)
@@ -646,7 +642,7 @@ BOOL CDialogFx::OnEraseBkgnd(CDC* pDC)
 {
 	if (m_bHighContrast)
 	{
-		return CDialog::OnEraseBkgnd(pDC);
+		return FALSE;
 	}
 
 	if(m_hPal && pDC->GetDeviceCaps(RASTERCAPS) & RC_PALETTE)
@@ -661,7 +657,7 @@ BOOL CDialogFx::OnEraseBkgnd(CDC* pDC)
 		
 	if (!m_BkDC.GetSafeHdc())
 	{
-		if (!m_BrushDlg.GetSafeHandle()) { return CDialog::OnEraseBkgnd(pDC); }
+		if (!m_BrushDlg.GetSafeHandle()) { return FALSE; }
 		pDC->FillRect(&rect, &m_BrushDlg);
 		return TRUE;
 	}
@@ -711,15 +707,14 @@ afx_msg LRESULT CDialogFx::OnDisplayChange(WPARAM wParam, LPARAM lParam)
 {
 	if (m_bInitializing) { return 0; }
 
-	CDC* cdc = GetDC();
-	if (cdc)
+	CClientDC dc(this);
+	if (dc.GetSafeHdc())
 	{
-		int color = cdc->GetDeviceCaps(BITSPIXEL) * cdc->GetDeviceCaps(PLANES);
+		int color = dc.GetDeviceCaps(BITSPIXEL) * dc.GetDeviceCaps(PLANES);
 		if (color != wParam)
 		{
 			SetTimer(TimerUpdateDialogSizeDisplayChange, TIMER_UPDATE_DIALOG, NULL);
 		}
-		ReleaseDC(cdc);
 	}
 
 	return 0;

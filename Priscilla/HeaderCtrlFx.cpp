@@ -9,7 +9,6 @@
 #include "HeaderCtrlFx.h"
 #include "OsInfoFx.h"
 
-IMPLEMENT_DYNAMIC(CHeaderCtrlFx, CHeaderCtrl)
 
 CHeaderCtrlFx::CHeaderCtrlFx()
 {
@@ -35,7 +34,7 @@ CHeaderCtrlFx::~CHeaderCtrlFx()
 
 BEGIN_MESSAGE_MAP(CHeaderCtrlFx, CHeaderCtrl)
 	ON_WM_PAINT()
-	ON_MESSAGE(HDM_LAYOUT, OnLayout)
+	ON_MESSAGE(HDM_LAYOUT, &CHeaderCtrlFx::OnLayout)
 END_MESSAGE_MAP()
 
 void CHeaderCtrlFx::InitControl(int x, int y, double zoomRatio, CDC* bkDC, CBitmap* ctrlBitmap, COLORREF textColor, COLORREF bkColor, COLORREF lineColor, int renderMode, BOOL bHighContrast, BOOL bDarkMode)
@@ -61,7 +60,9 @@ void CHeaderCtrlFx::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 		return CHeaderCtrl::DrawItem(lpDrawItemStruct);
 	}
 
-	CDC* drawDC = CDC::FromHandle(lpDrawItemStruct->hDC);
+	CDC itemDC(lpDrawItemStruct->hDC);
+
+	CDC* drawDC = &itemDC;
 
 	drawDC->SetBkMode(TRANSPARENT);
 	drawDC->SetTextColor(m_TextColor);
@@ -139,7 +140,8 @@ void CHeaderCtrlFx::OnPaint()
 		GetClientRect(&rectClient);
 		if (rectRightItem.right < rectClient.right)
 		{
-			CDC* drawDC = GetDC();
+			CClientDC dc(this);
+			CDC* drawDC = &dc;
 			if (m_CtrlBitmap != NULL)
 			{
 				CDC BkDC;

@@ -8,7 +8,6 @@
 /*---------------------------------------------------------------------------*/
 
 #pragma once
-#include "afxwin.h"
 #include "DialogFx.h"
 
 #include "StaticFx.h"
@@ -18,7 +17,6 @@
 
 class CSettingDlg : public CDialogFx
 {
-	DECLARE_DYNCREATE(CSettingDlg)
 
 	static const int SIZE_X = 400;
 	static const int SIZE_Y = 304;

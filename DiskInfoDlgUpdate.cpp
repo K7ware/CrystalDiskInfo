@@ -9,10 +9,6 @@
 #include "DiskInfo.h"
 #include "DiskInfoDlg.h"
 
-#ifdef _DEBUG
-#define new DEBUG_NEW
-#endif
-
 void CDiskInfoDlg::Refresh(DWORD flagForceUpdate)
 {
 	CWaitCursor wait;
@@ -2589,7 +2585,6 @@ void CDiskInfoDlg::SaveSmartInfo(DWORD i)
 
 	CString line;
 	CString cstr;
-	CStdioFile outFile;
 	CString dir;
 	CString disk;
 	CString path;
@@ -2741,26 +2736,7 @@ BOOL CDiskInfoDlg::AppendLog(CString dir, CString disk, CString file, CTime time
 		CString line;
 		line.Format(_T("%s,%d\n"), time.Format(_T("%Y/%m/%d %H:%M:%S")).GetString(), value);
 
-		CStdioFile outFile;
-		if (outFile.Open(dir + _T("\\") + file + _T(".csv"),
-			CFile::modeCreate | CFile::modeNoTruncate | CFile::modeReadWrite | CFile::typeText))
-		{
-			ULONGLONG fileLength = outFile.GetLength();
-			try
-			{
-				if (outFile.SeekToEnd() == fileLength)
-				{
-					outFile.WriteString(line);
-				}
-			}
-			catch (CFileException * e)
-			{
-				DebugPrint(L"CFileException");
-				e->Delete();
-			}
-			outFile.Close();
-			return TRUE;
-		}
+		return AppendTextFx(dir + _T("\\") + file + _T(".csv"), line);
 	}
 	return FALSE;
 }

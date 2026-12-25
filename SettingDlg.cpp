@@ -10,7 +10,6 @@
 #include "DiskInfoDlg.h"
 #include "SettingDlg.h"
 
-IMPLEMENT_DYNCREATE(CSettingDlg, CDialog)
 
 static CDiskInfoDlg* p;
 
@@ -511,7 +510,6 @@ void CSettingDlg::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
 
 	UpdateData(FALSE);
 	
-	CDialogFx::OnHScroll(nSBCode, nPos, pScrollBar);
 }
 
 

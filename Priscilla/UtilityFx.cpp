@@ -83,7 +83,7 @@ void DebugPrint(CString cstr)
 
 	if (debugMode == DEBUG_MODE_MESSAGE)
 	{
-		AfxMessageBox(output);
+		::MessageBox(::GetActiveWindow(), output, PRODUCT_NAME, MB_OK | MB_ICONEXCLAMATION);
 	}
 }
 
@@ -254,7 +254,7 @@ DWORD B8toB32(BYTE b0, BYTE b1, BYTE b2, BYTE b3)
 	return data;
 }
 
-void SplitCString(const CString& str, const CString& delimiter, CStringArray& arr)
+void SplitCString(const CString& str, const CString& delimiter, CArrayFx<CString>& arr)
 {
 	int startPos = 0;
 	while (startPos >= 0)

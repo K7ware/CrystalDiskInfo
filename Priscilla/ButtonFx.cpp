@@ -8,18 +8,6 @@
 #include "stdafx.h"
 #include "ButtonFx.h"
 
-#if _MSC_VER <= 1310
-#define ON_WM_MOUSEHOVER() \
-	{ 0x2A1 /*WM_MOUSEHOVER*/, 0, 0, 0, AfxSig_vwp, \
-		(AFX_PMSG)(AFX_PMSGW) \
-		(static_cast< void (AFX_MSG_CALL CWnd::*)(UINT, CPoint) > (OnMouseHover)) },
-
-#define ON_WM_MOUSELEAVE() \
-	{ 0x2A3 /*WM_MOUSELEAVE*/, 0, 0, 0, AfxSig_vv, \
-		(AFX_PMSG)(AFX_PMSGW) \
-		(static_cast< void (AFX_MSG_CALL CWnd::*)(void) > (OnMouseLeave)) },
-#endif
-
 ////------------------------------------------------
 //   CButtonFx
 ////------------------------------------------------
@@ -77,7 +65,6 @@ CButtonFx::~CButtonFx()
 {
 }
 
-IMPLEMENT_DYNAMIC(CButtonFx, CButton)
 
 BEGIN_MESSAGE_MAP(CButtonFx, CButton)
 	//{{AFX_MSG_MAP(CButtonFx)
@@ -162,7 +149,7 @@ BOOL CButtonFx::InitControl(int x, int y, int width, int height, double zoomRati
 		m_CtrlImage.Destroy();
 		m_CtrlImage.Create(m_CtrlSize.cx, m_CtrlSize.cy * m_ImageCount, 32);
 		m_CtrlBitmap.Detach();
-		m_CtrlBitmap.Attach((HBITMAP)m_CtrlImage);
+		m_CtrlBitmap.Attach((HBITMAP)m_CtrlImage, FALSE);
 		DWORD length = m_CtrlSize.cx * m_CtrlSize.cy * m_ImageCount * 4;
 		BYTE* bitmapBits = new BYTE[length];
 		m_CtrlBitmap.GetBitmapBits(length, bitmapBits);
@@ -307,7 +294,9 @@ void CButtonFx::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 {
 	if (m_bHighContrast) { return CButton::DrawItem(lpDrawItemStruct); }
 
-	CDC* drawDC = CDC::FromHandle(lpDrawItemStruct->hDC);
+	CDC itemDC(lpDrawItemStruct->hDC);
+
+	CDC* drawDC = &itemDC;
 	LoadCtrlBk(drawDC);
 
 	if (! (GetStyle() & BS_NOTIFY))
@@ -349,7 +338,7 @@ void CButtonFx::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 void CButtonFx::DrawControl(CDC* drawDC, LPDRAWITEMSTRUCT lpDrawItemStruct, CBitmap& ctrlBitmap, CBitmap& bkBitmap, int no)
 {
 	CDC* pMemDC = new CDC;
-	CBitmap* pOldMemBitmap;
+	HGDIOBJ pOldMemBitmap;
 	if(m_hPal && drawDC->GetDeviceCaps(RASTERCAPS) & RC_PALETTE)
 	{
 		SelectPalette( drawDC->GetSafeHdc(), m_hPal, FALSE );
@@ -365,7 +354,7 @@ void CButtonFx::DrawControl(CDC* drawDC, LPDRAWITEMSTRUCT lpDrawItemStruct, CBit
 	}
 	pOldMemBitmap = pMemDC->SelectObject(&ctrlBitmap);
 	CDC* pBkDC = new CDC;
-	CBitmap* pOldBkBitmap;
+	HGDIOBJ pOldBkBitmap;
 	pBkDC->CreateCompatibleDC(drawDC);
 	if(m_hPal && pBkDC->GetDeviceCaps(RASTERCAPS) & RC_PALETTE)
 	{
@@ -378,7 +367,7 @@ void CButtonFx::DrawControl(CDC* drawDC, LPDRAWITEMSTRUCT lpDrawItemStruct, CBit
 	CBitmap DrawBmp;
 	DrawBmp.CreateCompatibleBitmap(drawDC, m_CtrlSize.cx, m_CtrlSize.cy);
 	CDC* pDrawBmpDC = new CDC;
-	CBitmap* pOldDrawBitmap;
+	HGDIOBJ pOldDrawBitmap;
 	pDrawBmpDC->CreateCompatibleDC(drawDC);
 	if(m_hPal && pDrawBmpDC->GetDeviceCaps(RASTERCAPS) & RC_PALETTE)
 	{
@@ -394,6 +383,7 @@ void CButtonFx::DrawControl(CDC* drawDC, LPDRAWITEMSTRUCT lpDrawItemStruct, CBit
 	{
 		if (m_CtrlImage.GetBPP() == 32)
 		{
+			CBitmap bitmap32;
 			CBitmap* bk32Bitmap;
 			CImage bk32Image;
 			if (color == 32)
@@ -404,7 +394,8 @@ void CButtonFx::DrawControl(CDC* drawDC, LPDRAWITEMSTRUCT lpDrawItemStruct, CBit
 			{
 				bk32Image.Create(m_CtrlSize.cx, m_CtrlSize.cy, 32);
 				::StretchBlt(bk32Image.GetDC(), 0, 0, m_CtrlSize.cx, m_CtrlSize.cy, *pBkDC, 0, 0, m_CtrlSize.cx, m_CtrlSize.cy, SRCCOPY);
-				bk32Bitmap = CBitmap::FromHandle((HBITMAP)bk32Image);
+				bitmap32.Attach((HBITMAP)bk32Image, FALSE);
+				bk32Bitmap = &bitmap32;
 			}
 
 			BITMAP CtlBmpInfo, DstBmpInfo;
@@ -567,13 +558,13 @@ void CButtonFx::DrawControl(CDC* drawDC, LPDRAWITEMSTRUCT lpDrawItemStruct, CBit
 		pen2.DeleteObject();
 	}
 
-	pDrawBmpDC->SelectObject(&pOldDrawBitmap);
+	pDrawBmpDC->SelectObject(pOldDrawBitmap);
 	pDrawBmpDC->DeleteDC();
 	delete pDrawBmpDC;
-	pMemDC->SelectObject(&pOldMemBitmap);
+	pMemDC->SelectObject(pOldMemBitmap);
 	pMemDC->DeleteDC();
 	delete pMemDC;
-	pBkDC->SelectObject(&pOldBkBitmap);
+	pBkDC->SelectObject(pOldBkBitmap);
 	pBkDC->DeleteDC();
 	delete pBkDC;
 }
@@ -598,7 +589,7 @@ void CButtonFx::DrawString(CDC* drawDC, LPDRAWITEMSTRUCT lpDrawItemStruct)
 
 	HGDIOBJ oldFont = drawDC->SelectObject(m_Font);
 
-	CArray<CString, CString> arr;
+	CArrayFx<CString> arr;
 	arr.RemoveAll();
 
 	CString resToken;
@@ -797,7 +788,7 @@ BOOL CButtonFx::LoadBitmap(HBITMAP hBitmap)
 	if (m_bHighContrast) { return FALSE; }
 
 	m_CtrlBitmap.Detach();
-	m_CtrlBitmap.Attach(hBitmap);
+	m_CtrlBitmap.Attach(hBitmap, FALSE);
 
 	return SetBitmap(m_CtrlBitmap);
 }
@@ -853,7 +844,7 @@ void CButtonFx::LoadCtrlBk(CDC* drawDC)
 
 		if (!m_bBkLoad)
 		{
-			CBitmap* pOldBitmap;
+			HGDIOBJ pOldBitmap;
 			CDC* pMemDC = new CDC;
 			pMemDC->CreateCompatibleDC(drawDC);
 			pOldBitmap = pMemDC->SelectObject(&m_BkBitmap);
@@ -955,13 +946,11 @@ void CButtonFx::OnMouseMove(UINT nFlags, CPoint point)
 #endif
 	}
 
-	CButton::OnMouseMove(nFlags, point);
 }
 
 void CButtonFx::OnMouseHover(UINT nFlags, CPoint point)
 {
 #if _MSC_VER > 1310
-	CButton::OnMouseHover(nFlags, point);
 #endif
 
 	m_bHover = TRUE;
@@ -971,7 +960,6 @@ void CButtonFx::OnMouseHover(UINT nFlags, CPoint point)
 void CButtonFx::OnMouseLeave()
 {
 #if _MSC_VER > 1310
-	CButton::OnMouseLeave();
 #endif
 
 	m_bTrackingNow = FALSE;
@@ -996,7 +984,7 @@ BOOL CButtonFx::OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message)
 	HCURSOR hCursor = NULL;
 	if (m_bHandCursor)
 	{
-		hCursor = AfxGetApp()->LoadStandardCursor(IDC_HAND);
+		hCursor = ::LoadCursor(NULL, IDC_HAND);
 		if (hCursor)
 		{
 			::SetCursor(hCursor);
@@ -1004,7 +992,7 @@ BOOL CButtonFx::OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message)
 	}
 	else
 	{
-		hCursor = AfxGetApp()->LoadStandardCursor(IDC_ARROW);
+		hCursor = ::LoadCursor(NULL, IDC_ARROW);
 		if (hCursor)
 		{
 			::SetCursor(hCursor);
@@ -1075,13 +1063,6 @@ void CButtonFx::InitToolTip()
 	}
 }
 
-BOOL CButtonFx::PreTranslateMessage(MSG* pMsg)
-{
-	InitToolTip();
-	m_ToolTip.RelayEvent(pMsg);
-
-	return CButton::PreTranslateMessage(pMsg);
-}
 
 BOOL CButtonFx::OnEraseBkgnd(CDC* pDC)
 {

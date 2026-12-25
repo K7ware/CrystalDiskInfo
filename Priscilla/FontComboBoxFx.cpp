@@ -12,7 +12,6 @@
 //   CFontComboBox
 ////------------------------------------------------
 
-IMPLEMENT_DYNAMIC(CFontComboBox, CComboBoxFx)
 
 CFontComboBox::CFontComboBox()
 {
@@ -61,7 +60,9 @@ void CFontComboBox::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 		bkColorSelected = m_BkColorSelected;
 	}
 
-    CDC* pDC = CDC::FromHandle(lpDrawItemStruct->hDC);
+    CDC itemDC(lpDrawItemStruct->hDC);
+
+    CDC* pDC = &itemDC;
 	LoadCtrlBk(pDC);
 	CString title;
 	GetLBText(lpDrawItemStruct->itemID, title);
@@ -84,7 +85,7 @@ void CFontComboBox::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 	HGDIOBJ oldFont = pDC->SelectObject(&font);
 
 	CBrush Brush;
-	CBrush* pOldBrush;
+	HGDIOBJ pOldBrush;
 	if (lpDrawItemStruct->rcItem.left != 0 && !m_bHighContrast)
 	{
 		DrawControl(title, pDC, lpDrawItemStruct, m_CtrlBitmap, m_BkBitmap, ControlImageNormal);

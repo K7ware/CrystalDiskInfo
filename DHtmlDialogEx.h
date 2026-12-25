@@ -7,7 +7,22 @@
 
 #pragma once
 
-class CDHtmlDialogEx : public CDHtmlDialog
+#include <atlcom.h>
+#include <exdisp.h>
+#include <exdispid.h>
+#include <mshtml.h>
+#include <mshtmdid.h>
+
+class CDHtmlDialogEx;
+typedef IDispEventSimpleImpl<1, CDHtmlDialogEx, &DIID_DWebBrowserEvents2> CBrowserEvents;
+typedef IDispEventSimpleImpl<2, CDHtmlDialogEx, &DIID_HTMLDocumentEvents2> CDocumentEvents;
+
+#define DECLARE_DHTML_EVENT_MAP() virtual HRESULT OnHtmlClick(LPCWSTR id, IHTMLElement* element);
+#define BEGIN_DHTML_EVENT_MAP(type) HRESULT type::OnHtmlClick(LPCWSTR id, IHTMLElement* element) {
+#define DHTML_EVENT_ONCLICK(name, fn) if (lstrcmpW(id, name) == 0) { return fn(element); }
+#define END_DHTML_EVENT_MAP() return DISP_E_MEMBERNOTFOUND; }
+
+class CDHtmlDialogEx : public CDialog, public CBrowserEvents, public CDocumentEvents
 {
 public:
 	CDHtmlDialogEx(UINT dlgResouce, UINT dlgHtml, CWnd* pParent = NULL);
@@ -36,14 +51,12 @@ public:
 	static const int TIMER_INIT_DHTML_DIALOG = 0x1000;
 
 protected:
-	virtual void DoDataExchange(CDataExchange* pDX);
 	virtual BOOL OnInitDialog();
 	virtual void OnOK();
 	virtual void OnCancel();
 
 	HACCEL m_hAccelerator;
 	BOOL m_bShowWindow;
-	BOOL m_bModelessDlg;
 	CWnd* m_ParentWnd;
 	CWnd* m_DlgWnd;
 	UINT m_MenuId;
@@ -71,15 +84,32 @@ protected:
 	void HideControl(int nIDDlgItem);
 
 	virtual BOOL PreTranslateMessage(MSG* pMsg);
-	virtual void OnDocumentComplete(LPDISPATCH pDisp, LPCTSTR szUrl);
 	virtual void PostNcDestroy();
-	virtual BOOL OnAmbientProperty(COleControlSite* pSite, DISPID dispid, VARIANT* pvar);
-	virtual STDMETHODIMP GetOptionKeyPath(LPOLESTR *pchKey, DWORD dw);
-	virtual STDMETHODIMP Invoke(DISPID dispIdMember, REFIID riid, LCID lcid, WORD wFlags, DISPPARAMS *pDispParams, VARIANT *pVarResult, EXCEPINFO *pExcepInfo, UINT *puArgErr);
 	virtual void InitDialogComplete();
+	void OnSize(UINT nType, int cx, int cy);
+	HRESULT GetDHtmlDocument(IHTMLDocument2** document);
+	HRESULT GetElement(LPCTSTR id, IHTMLElement** element);
+	void DDX_DHtml_ElementInnerText(CDataExchange* pDX, LPCTSTR id, CString& text);
+	void DDX_DHtml_ElementInnerHtml(CDataExchange* pDX, LPCTSTR id, CString& html);
+	void DDX_DHtml_SelectValue(CDataExchange* pDX, LPCTSTR id, CString& value);
+	void DDX_DHtml_SelectIndex(CDataExchange* pDX, LPCTSTR id, long& index);
 
 	DECLARE_MESSAGE_MAP()
 
 	DECLARE_DHTML_EVENT_MAP()
 
+private:
+	CAxWindow m_Browser;
+	CComPtr<IWebBrowser2> m_pBrowserApp;
+	CComPtr<IHTMLDocument2> m_Document;
+	void __stdcall OnDocumentComplete(IDispatch* disp, VARIANT* url);
+	VARIANT_BOOL __stdcall OnClick(IHTMLEventObj* event);
+	static _ATL_FUNC_INFO m_DocumentCompleteInfo;
+	static _ATL_FUNC_INFO m_ClickInfo;
+
+public:
+	BEGIN_SINK_MAP(CDHtmlDialogEx)
+		SINK_ENTRY_INFO(1, DIID_DWebBrowserEvents2, DISPID_DOCUMENTCOMPLETE, &CDHtmlDialogEx::OnDocumentComplete, &m_DocumentCompleteInfo)
+		SINK_ENTRY_INFO(2, DIID_HTMLDocumentEvents2, DISPID_HTMLDOCUMENTEVENTS2_ONCLICK, &CDHtmlDialogEx::OnClick, &m_ClickInfo)
+	END_SINK_MAP()
 };

@@ -19,7 +19,6 @@ enum
 
 class CGraphDlg : public CDHtmlMainDialog
 {
-	DECLARE_DYNCREATE(CGraphDlg)
 
 	static const int SIZE_X = 640;
 	static const int SIZE_Y = 480;

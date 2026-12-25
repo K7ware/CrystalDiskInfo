@@ -2,6 +2,7 @@
 // Microsoft Visual C++ で生成されたインクルード ファイル。
 // DiskInfo.rc で使用
 //
+#define ID_HELP                         0xE146
 #define IDD_DISKINFO_DIALOG             102
 #define IDR_HTML_DUMMY                  103
 #define IDR_HTML_GRAPHDLG               104

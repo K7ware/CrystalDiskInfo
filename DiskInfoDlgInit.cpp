@@ -10,10 +10,6 @@
 #include "DiskInfoDlg.h"
 #include "UtilityFx.h"
 
-#ifdef _DEBUG
-#define new DEBUG_NEW
-#endif
-
 typedef BOOL(WINAPI *FuncEnableNonClientDpiScaling) (HWND hWnd);
 
 extern const GUID StrageGUID;
@@ -382,12 +378,12 @@ void CDiskInfoDlg::InitDialogComplete()
 		// Added 2013/04/12 - Workaround for Exec Failed
 		WritePrivateProfileStringFx(_T("Workaround"), _T("ExecFailed"), _T("0"), m_Ini);
 
-		if(! ((CDiskInfoApp*)AfxGetApp())->m_SaveAsText.IsEmpty())
+		if(! theApp.m_SaveAsText.IsEmpty())
 		{
-			SaveText(((CDiskInfoApp*)AfxGetApp())->m_SaveAsText);
+			SaveText(theApp.m_SaveAsText);
 		}
 
-		if(((CDiskInfoApp*)AfxGetApp())->m_bCopyExit)
+		if(theApp.m_bCopyExit)
 		{
 			DebugPrint(_T("EndDialog(0)"));
 			EndDialog(0);

@@ -14,7 +14,6 @@
 
 class CTemperatureDlg : public CDialogFx
 {
-	DECLARE_DYNAMIC(CTemperatureDlg)
 
 	static const int SIZE_X = 400;
 	static const int SIZE_Y = 112;

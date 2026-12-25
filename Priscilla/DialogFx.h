@@ -69,7 +69,6 @@ protected:
 	BOOL m_bInitializing;
 	BOOL m_bDpiChanging;
 	BOOL m_bShowWindow;
-	BOOL m_bModelessDlg;
 	BOOL m_bHighContrast;
 	BOOL m_bDarkMode;
 	BOOL m_bDisableDarkMode;

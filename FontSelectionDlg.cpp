@@ -12,7 +12,6 @@
 
 int CALLBACK EnumFontFamExProc(ENUMLOGFONTEX *lpelfe, NEWTEXTMETRICEX *lpntme, int FontType, LPARAM lParam);
 
-IMPLEMENT_DYNAMIC(CFontSelectionDlg, CDialog)
 
 CFontSelectionDlg::CFontSelectionDlg(CWnd* pParent)
 	: CDialogFx(CFontSelectionDlg::IDD, pParent)

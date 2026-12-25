@@ -11,7 +11,6 @@
 
 class CEditFx : public CEdit
 {
-	DECLARE_DYNAMIC(CEditFx);
 
 public:
 	// Constructors
@@ -49,7 +48,6 @@ protected:
 
 	// ToolTip
 	void InitToolTip();
-	virtual BOOL PreTranslateMessage(MSG* pMsg);
 
 	// MessageMap
 	DECLARE_MESSAGE_MAP()

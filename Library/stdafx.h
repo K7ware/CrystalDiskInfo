@@ -31,30 +31,27 @@
 #define _WIN32_IE 0x0600
 #endif
 
-#define _AFX_NO_MFC_CONTROLS_IN_DIALOGS
 #define _ATL_CSTRING_EXPLICIT_CONSTRUCTORS
-#define _AFX_ALL_WARNINGS
 
-#include <afxwin.h>         // MFC core and standard component
-#include <afxext.h>         // Extended MFC
-
-#ifndef _AFX_NO_OLE_SUPPORT
-#include <afxdtctl.h>		// MFC IE4 Common Control support
-#endif
-#ifndef _AFX_NO_AFXCMN_SUPPORT
-#include <afxcmn.h>			// MFC Windows Common Control support
-#endif // _AFX_NO_AFXCMN_SUPPORT
-
-#include <afxdhtml.h>			// HTML Dialogs
-
-#include "..\DHtmlDialogEx.h"		// CDHtmlDialogEx by hiyohiyo
-#include "..\DHtmlMainDialog.h"	// CDHtmlMainDialog by hiyohiyo
-
+#include <atlbase.h>
+#include <atlstr.h>
+#include <atltime.h>
 #include <comutil.h>
+#include <shlwapi.h>
+#include <shlobj.h>
+#include <commdlg.h>
+
+#pragma comment(lib, "comdlg32.lib")
+#pragma comment(lib, "shlwapi.lib")
+#pragma comment(lib, "shell32.lib")
+#pragma comment(lib, "gdi32.lib")
+#pragma comment(lib, "advapi32.lib")
 
 #include "CommonFx.h"
 #include "UtilityFx.h"
 #include "..\CompileOptions.h"
+#include "ControlFx.h"
+#include "FileFx.h"
 
 #pragma comment(linker,"/manifestdependency:\"type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 #pragma warning(disable : 4996)

@@ -1939,19 +1939,19 @@ public:
 		DWORD	UsbProductId{};
 	};
 
-	CArray<ATA_SMART_INFO, ATA_SMART_INFO> vars;
-	CArray<EXTERNAL_DISK_INFO, EXTERNAL_DISK_INFO> externals;
+	CArrayFx<ATA_SMART_INFO> vars;
+	CArrayFx<EXTERNAL_DISK_INFO> externals;
 
-	CStringArray m_IdeController;
-	CStringArray m_ScsiController;
-	CStringArray m_UsbController;
+	CArrayFx<CString> m_IdeController;
+	CArrayFx<CString> m_ScsiController;
+	CArrayFx<CString> m_UsbController;
 	CString m_ControllerMap;
-	CStringArray m_BlackIdeController;
-	CStringArray m_BlackScsiController;
-	CStringArray m_SiliconImageController;
-	CStringArray m_UASPController;
-	CArray<DWORD, DWORD> m_SiliconImageControllerType;
-	CArray<INT, INT> m_BlackPhysicalDrive;
+	CArrayFx<CString> m_BlackIdeController;
+	CArrayFx<CString> m_BlackScsiController;
+	CArrayFx<CString> m_SiliconImageController;
+	CArrayFx<CString> m_UASPController;
+	CArrayFx<DWORD> m_SiliconImageControllerType;
+	CArrayFx<INT> m_BlackPhysicalDrive;
 
 	BOOL IsAdvancedDiskSearch = FALSE;
 	BOOL IsEnabledWmi = FALSE;

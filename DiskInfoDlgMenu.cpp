@@ -16,10 +16,6 @@
 # pragma comment(lib, "comsupp.lib")
 # pragma comment(lib, "credui.lib")
 
-#ifdef _DEBUG
-#define new DEBUG_NEW
-#endif
-
 #ifndef SAFE_RELEASE
 #define SAFE_RELEASE(p)      { if (p) { (p)->Release(); (p)=NULL; } }
 #endif

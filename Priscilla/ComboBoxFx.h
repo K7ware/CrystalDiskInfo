@@ -11,7 +11,6 @@
 
 class CComboBoxFx : public CComboBox
 {
-	DECLARE_DYNAMIC(CComboBoxFx);
 
 // Constructors
 public:
@@ -62,7 +61,6 @@ protected:
 
 	// ToolTip
 	void InitToolTip();
-	virtual BOOL PreTranslateMessage(MSG* pMsg);
 
 	// Message Map
 	DECLARE_MESSAGE_MAP()

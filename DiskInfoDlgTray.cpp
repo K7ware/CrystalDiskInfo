@@ -9,10 +9,6 @@
 #include "DiskInfo.h"
 #include "DiskInfoDlg.h"
 
-#ifdef _DEBUG
-#define new DEBUG_NEW
-#endif
-
 extern UINT gRegMessageId;
 extern UINT gRegIconId;
 
@@ -681,7 +677,7 @@ BOOL CDiskInfoDlg::AddTemperatureIcon(DWORD i)
 	if(m_hTempIcon[m_bFahrenheit][TemperatureOffset + m_Ata.vars[i].Temperature] == NULL)
 	{
 		m_hTempIcon[m_bFahrenheit][TemperatureOffset + m_Ata.vars[i].Temperature] = 
-		(HICON)::LoadImageW(AfxGetInstanceHandle(), MAKEINTRESOURCE(IDI_TEMP_00 + m_bFahrenheit * 300 + TemperatureOffset + m_Ata.vars[i].Temperature), IMAGE_ICON, 32, 32, LR_DEFAULTCOLOR);
+		(HICON)::LoadImageW(_AtlBaseModule.GetModuleInstance(), MAKEINTRESOURCE(IDI_TEMP_00 + m_bFahrenheit * 300 + TemperatureOffset + m_Ata.vars[i].Temperature), IMAGE_ICON, 32, 32, LR_DEFAULTCOLOR);
 	}
 
 	cstr.Format(L"CrystalDiskInfo_%2d", i + 1);
@@ -732,7 +728,7 @@ BOOL CDiskInfoDlg::ModifyTemperatureIcon(DWORD i)
 	if (m_hTempIcon[m_bFahrenheit][TemperatureOffset + m_Ata.vars[i].Temperature] == NULL)
 	{
 		m_hTempIcon[m_bFahrenheit][TemperatureOffset + m_Ata.vars[i].Temperature] =
-			(HICON)::LoadImageW(AfxGetInstanceHandle(), MAKEINTRESOURCE(IDI_TEMP_00 + m_bFahrenheit * 300 + TemperatureOffset + m_Ata.vars[i].Temperature), IMAGE_ICON, 32, 32, LR_DEFAULTCOLOR);
+			(HICON)::LoadImageW(_AtlBaseModule.GetModuleInstance(), MAKEINTRESOURCE(IDI_TEMP_00 + m_bFahrenheit * 300 + TemperatureOffset + m_Ata.vars[i].Temperature), IMAGE_ICON, 32, 32, LR_DEFAULTCOLOR);
 	}
 
 	if(ModifyTaskTray(TRAY_TEMPERATURE_ICON_BASE + i, m_hTempIcon[m_bFahrenheit][TemperatureOffset + m_Ata.vars[i].Temperature], cstr))

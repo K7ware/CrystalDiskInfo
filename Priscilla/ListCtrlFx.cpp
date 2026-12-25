@@ -9,7 +9,6 @@
 #include "ListCtrlFx.h"
 #include "OsInfoFx.h"
 
-IMPLEMENT_DYNAMIC(CListCtrlFx, CListCtrl)
 
 CListCtrlFx::CListCtrlFx()
 {
@@ -84,7 +83,7 @@ BOOL CListCtrlFx::InitControl(int x, int y, int width, int height, int maxWidth,
 		rect.bottom = maxHeight;
 
 		m_CtrlBitmap.Detach();
-		m_CtrlBitmap.Attach((HBITMAP)m_CtrlImage);
+		m_CtrlBitmap.Attach((HBITMAP)m_CtrlImage, FALSE);
 
 		DWORD length = maxWidth * maxHeight * 4;
 		BYTE* bitmapBits = new BYTE[length];
@@ -157,6 +156,7 @@ void CListCtrlFx::SetupControlImage(CBitmap& bkBitmap, CBitmap& ctrlBitmap)
 {
 	int color = m_BkDC->GetDeviceCaps(BITSPIXEL) * m_BkDC->GetDeviceCaps(PLANES);
 
+	CBitmap bitmap32;
 	CBitmap* bk32Bitmap;
 	CImage bk32Image;
 	if (color == 32)
@@ -167,7 +167,8 @@ void CListCtrlFx::SetupControlImage(CBitmap& bkBitmap, CBitmap& ctrlBitmap)
 	{
 		bk32Image.Create(m_CtrlSize.cx, m_CtrlSize.cy, 32);
 		::BitBlt(bk32Image.GetDC(), 0, 0, m_CtrlSize.cx, m_CtrlSize.cy, *m_BkDC, m_X, m_Y, SRCCOPY);
-		bk32Bitmap = CBitmap::FromHandle((HBITMAP)bk32Image);
+		bitmap32.Attach((HBITMAP)bk32Image, FALSE);
+		bk32Bitmap = &bitmap32;
 		bk32Image.ReleaseDC();
 	}
 
@@ -250,10 +251,9 @@ void CListCtrlFx::OnCustomdraw(NMHDR *pNMHDR, LRESULT *pResult)
 			CBrush br1(m_LineColor1);
 			CBrush br2(m_LineColor2);
 
-			CHeaderCtrl* header = this->GetHeaderCtrl();
-			if(header != NULL)
+			if(m_Header.IsWindow())
 			{
-				int count = header->GetItemCount();
+				int count = m_Header.GetItemCount();
 				for(int i = 0; i < count; i++)
 				{
 					ListView_GetSubItemRect(m_hWnd, lpLVCustomDraw->nmcd.dwItemSpec, i, LVIR_LABEL, &rc);
@@ -326,10 +326,7 @@ void CListCtrlFx::SetFontEx(CString face, int size, double zoomRatio, double fon
 
 void CListCtrlFx::PreSubclassWindow()
 {
-	CListCtrl::PreSubclassWindow();
-
-	CHeaderCtrlFx* pHeader = (CHeaderCtrlFx*)GetHeaderCtrl();
-	m_Header.SubclassWindow(pHeader->GetSafeHwnd());
+	m_Header.SubclassWindow(ListView_GetHeader(m_hWnd));
 }
 
 void CListCtrlFx::EnableHeaderOwnerDraw(BOOL bOwnerDraw)

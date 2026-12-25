@@ -7,6 +7,8 @@
 
 #pragma once
 
+#include "DHtmlDialogEx.h"
+
 #define MAIN_CSS_FILE_NAME	_T("Main.css")
 
 class CDHtmlMainDialog : public CDHtmlDialogEx
@@ -24,8 +26,8 @@ public:
 	DWORD m_ThemeIndex;
 	DWORD m_LangIndex;
 
-	CStringArray m_MenuArrayTheme;
-	CStringArray m_MenuArrayLang;
+	CArrayFx<CString> m_MenuArrayTheme;
+	CArrayFx<CString> m_MenuArrayLang;
 	CString m_CurrentTheme;
 	CString m_CurrentLang;
 

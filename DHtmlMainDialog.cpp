@@ -6,6 +6,7 @@
 /*---------------------------------------------------------------------------*/
 #include "stdafx.h"
 #include "resource.h"
+#include "DHtmlMainDialog.h"
 #include "UtilityFx.h"
 #include "OsInfoFx.h"
 
@@ -326,7 +327,7 @@ void CDHtmlMainDialog::InitMenu()
 #endif
 	if(! FlagHitLang)
 	{
-		AfxMessageBox(_T("Fatal Error. Missing Language Files!!"));
+		MessageBox(_T("Fatal Error. Missing Language Files!!"), PRODUCT_NAME, MB_OK | MB_ICONEXCLAMATION);
 	}
 }
 
@@ -436,7 +437,6 @@ void CDHtmlMainDialog::OnWindowPosChanging(WINDOWPOS * lpwndpos)
 		}
 	}
 
-    CDialog::OnWindowPosChanging(lpwndpos);
 }
 
 DWORD CDHtmlMainDialog::GetZoomType()

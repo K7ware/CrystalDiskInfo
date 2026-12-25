@@ -12,10 +12,12 @@
 #include "OsInfoFx.h"
 
 #include <Shlwapi.h>
-#include <strsafe.h>
 
-CDHtmlDialogEx::CDHtmlDialogEx(UINT dlgResouce, UINT dlgHtml, CWnd* pParent)
-				:CDHtmlDialog(dlgResouce, dlgHtml, pParent)
+_ATL_FUNC_INFO CDHtmlDialogEx::m_DocumentCompleteInfo = { CC_STDCALL, VT_EMPTY, 2, { VT_DISPATCH, VT_VARIANT | VT_BYREF } };
+_ATL_FUNC_INFO CDHtmlDialogEx::m_ClickInfo = { CC_STDCALL, VT_BOOL, 1, { VT_DISPATCH } };
+
+CDHtmlDialogEx::CDHtmlDialogEx(UINT dlgResouce, UINT /*dlgHtml*/, CWnd* pParent)
+				:CDialog(dlgResouce, pParent)
 {
 	m_bShowWindow = FALSE;
 	m_bModelessDlg = FALSE;
@@ -31,23 +33,39 @@ CDHtmlDialogEx::CDHtmlDialogEx(UINT dlgResouce, UINT dlgHtml, CWnd* pParent)
 
 CDHtmlDialogEx::~CDHtmlDialogEx()
 {
-}
-
-void CDHtmlDialogEx::DoDataExchange(CDataExchange* pDX)
-{
-	CDHtmlDialog::DoDataExchange(pDX);
+	if (m_Document) { CDocumentEvents::DispEventUnadvise(m_Document); }
+	if (m_pBrowserApp) { CBrowserEvents::DispEventUnadvise(m_pBrowserApp); }
 }
 
 BOOL CDHtmlDialogEx::OnInitDialog()
 {
-	CDHtmlDialog::OnInitDialog();
+	CRect rect;
+	GetClientRect(&rect);
+	if (!m_Browser.Create(m_hWnd, rect, L"Shell.Explorer.2", WS_CHILD | WS_VISIBLE | WS_TABSTOP)
+	|| FAILED(m_Browser.QueryControl(&m_pBrowserApp)) || !m_pBrowserApp
+	|| FAILED(CBrowserEvents::DispEventAdvise(m_pBrowserApp)))
+	{
+		DebugPrint(_T("WebBrowser initialization failed"));
+		m_pBrowserApp.Release();
+		PostMessage(WM_CLOSE);
+		return FALSE;
+	}
 
-	m_hAccelerator = ::LoadAccelerators(AfxGetInstanceHandle(),
+	CComPtr<IAxWinAmbientDispatch> host;
+	if (SUCCEEDED(m_Browser.QueryHost(&host)))
+	{
+		host->put_OptionKeyPath(CComBSTR(L"Software"));
+		host->put_AllowContextMenu(VARIANT_FALSE);
+		host->put_DocHostFlags(DOCHOSTUIFLAG_NO3DBORDER | DOCHOSTUIFLAG_SCROLL_NO | DOCHOSTUIFLAG_DIALOG | DOCHOSTUIFLAG_THEME);
+	}
+
+	m_hAccelerator = ::LoadAccelerators(_AtlBaseModule.GetModuleInstance(),
 		                                MAKEINTRESOURCE(IDR_ACCELERATOR));
 	return TRUE;
 }
 
-BEGIN_MESSAGE_MAP(CDHtmlDialogEx, CDHtmlDialog)
+BEGIN_MESSAGE_MAP(CDHtmlDialogEx, CDialog)
+	ON_WM_SIZE()
 	ON_WM_TIMER()
 END_MESSAGE_MAP()
 
@@ -64,41 +82,99 @@ BOOL CDHtmlDialogEx::PreTranslateMessage(MSG* pMsg)
 		}
 	}
 
+	if (m_Browser.IsWindow() && m_Browser.SendMessage(WM_FORWARDMSG, 0, (LPARAM)pMsg)) { return TRUE; }
 	return CDialog::PreTranslateMessage(pMsg);
 }
 
-BOOL CDHtmlDialogEx::OnAmbientProperty(COleControlSite* pSite, DISPID dispid, VARIANT* pvar)
+void CDHtmlDialogEx::OnSize(UINT nType, int cx, int cy)
 {
-	if(dispid == DISPID_AMBIENT_DLCONTROL)
-	{
-		pvar->vt	= VT_I4;
-		pvar->lVal |= DLCTL_DLIMAGES;
-
-		return TRUE;
-    }
-	return CDHtmlDialog::OnAmbientProperty(pSite, dispid, pvar);
+	if (m_Browser.IsWindow() && nType != SIZE_MINIMIZED) { m_Browser.MoveWindow(0, 0, cx, cy); }
 }
 
-/*
-void CDHtmlDialogEx::ChangeAmbient(void)
+void __stdcall CDHtmlDialogEx::OnDocumentComplete(IDispatch* disp, VARIANT* url)
 {
-    LPOLECONTROL  pOleControl = NULL;
+	if (!m_pBrowserApp.IsEqualObject(disp) || !url || url->vt != VT_BSTR) { return; }
+	CString cstr = url->bstrVal;
+	if (cstr.Find(_T("html")) == -1 && cstr.Find(_T("dlg")) == -1) { return; }
 
-    m_pBrowserApp.QueryInterface(&pOleControl);
-    pOleControl->OnAmbientPropertyChange(DISPID_AMBIENT_DLCONTROL);
-
-    if(pOleControl)pOleControl->Release();
-}
-*/
-
-void CDHtmlDialogEx::OnDocumentComplete(LPDISPATCH pDisp, LPCTSTR szUrl)
-{
-	DebugPrint(_T("OnDocumentComplete"));
-	CString cstr = szUrl;
-	if(cstr.Find(_T("html")) != -1 || cstr.Find(_T("dlg")) != -1)
+	CComPtr<IDispatch> document;
+	if (FAILED(m_pBrowserApp->get_Document(&document)) || !document) { return; }
+	// A link to an anchor on the current page also fires DocumentComplete.
+	if (m_Document.IsEqualObject(document)) { return; }
+	if (m_Document)
 	{
-		InitDialogComplete();
+		CDocumentEvents::DispEventUnadvise(m_Document);
+		m_Document.Release();
 	}
+	if (FAILED(document.QueryInterface(&m_Document))) { return; }
+	if (FAILED(CDocumentEvents::DispEventAdvise(m_Document))) { m_Document.Release(); return; }
+	DebugPrint(_T("OnDocumentComplete"));
+	InitDialogComplete();
+}
+
+VARIANT_BOOL __stdcall CDHtmlDialogEx::OnClick(IHTMLEventObj* event)
+{
+	CComPtr<IHTMLElement> element;
+	if (!event || !ClickCheck() || FAILED(event->get_srcElement(&element))) { return VARIANT_TRUE; }
+	while (element)
+	{
+		CComBSTR id;
+		if (SUCCEEDED(element->get_id(&id)) && id.Length() && OnHtmlClick(id, element) != DISP_E_MEMBERNOTFOUND) { break; }
+		CComPtr<IHTMLElement> parent;
+		element->get_parentElement(&parent);
+		element = parent;
+	}
+	return VARIANT_TRUE;
+}
+
+HRESULT CDHtmlDialogEx::GetDHtmlDocument(IHTMLDocument2** document)
+{
+	return m_Document ? m_Document.CopyTo(document) : E_PENDING;
+}
+
+HRESULT CDHtmlDialogEx::GetElement(LPCTSTR id, IHTMLElement** element)
+{
+	CComQIPtr<IHTMLDocument3> doc(m_Document);
+	return doc ? doc->getElementById(CComBSTR(id), element) : E_PENDING;
+}
+
+void CDHtmlDialogEx::DDX_DHtml_ElementInnerText(CDataExchange* pDX, LPCTSTR id, CString& text)
+{
+	CComPtr<IHTMLElement> element;
+	if (FAILED(GetElement(id, &element)) || !element) { return; }
+	CComBSTR value;
+	if (!pDX->bSave) { element->put_innerText(CComBSTR(text)); }
+	else if (SUCCEEDED(element->get_innerText(&value))) { text = value; }
+}
+
+void CDHtmlDialogEx::DDX_DHtml_ElementInnerHtml(CDataExchange* pDX, LPCTSTR id, CString& html)
+{
+	CComPtr<IHTMLElement> element;
+	if (FAILED(GetElement(id, &element)) || !element) { return; }
+	CComBSTR value;
+	if (!pDX->bSave) { element->put_innerHTML(CComBSTR(html)); }
+	else if (SUCCEEDED(element->get_innerHTML(&value))) { html = value; }
+}
+
+void CDHtmlDialogEx::DDX_DHtml_SelectValue(CDataExchange* pDX, LPCTSTR id, CString& text)
+{
+	CComPtr<IHTMLElement> element;
+	GetElement(id, &element);
+	CComQIPtr<IHTMLSelectElement> select(element);
+	if (!select) { return; }
+	CComBSTR value;
+	if (!pDX->bSave) { select->put_value(CComBSTR(text)); }
+	else if (SUCCEEDED(select->get_value(&value))) { text = value; }
+}
+
+void CDHtmlDialogEx::DDX_DHtml_SelectIndex(CDataExchange* pDX, LPCTSTR id, long& index)
+{
+	CComPtr<IHTMLElement> element;
+	GetElement(id, &element);
+	CComQIPtr<IHTMLSelectElement> select(element);
+	if (!select) { return; }
+	if (!pDX->bSave) { select->put_selectedIndex(index); }
+	else { select->get_selectedIndex(&index); }
 }
 
 void CDHtmlDialogEx::InitDialogComplete()
@@ -123,10 +199,12 @@ void CDHtmlDialogEx::EnableDpiAware()
 {
 	if(GetIeVersion() >= 800)
 	{
-		DOCHOSTUIINFO info = { sizeof(info) };
-		//info.cbSize = sizeof(info);
-		GetHostInfo(&info);
-		SetHostFlags(info.dwFlags | DOCHOSTUIFLAG_DIALOG | DOCHOSTUIFLAG_THEME | DOCHOSTUIFLAG_DPI_AWARE);
+		CComPtr<IAxWinAmbientDispatch> host;
+		DWORD flags;
+		if (m_pBrowserApp && SUCCEEDED(m_Browser.QueryHost(&host)) && SUCCEEDED(host->get_DocHostFlags(&flags)))
+		{
+			host->put_DocHostFlags(flags | DOCHOSTUIFLAG_DPI_AWARE);
+		}
 	}
 }
 
@@ -179,23 +257,21 @@ DWORD CDHtmlDialogEx::ChangeZoomType(DWORD zoomType)
 
 void CDHtmlDialogEx::InitDialogEx(DWORD sizeX, DWORD sizeY, CString dialogPath)
 {
-// Enabled Visual Style
-	DOCHOSTUIINFO info = { sizeof(info) };
-	//info.cbSize = sizeof(info);
-	GetHostInfo(&info);
-	SetHostFlags(info.dwFlags | DOCHOSTUIFLAG_DIALOG | DOCHOSTUIFLAG_THEME);
+	if (!m_pBrowserApp) { return; }
 
 // ReSize Dialog
 	SetClientRect((DWORD)(sizeX * m_ZoomRatio), (DWORD)(sizeY * m_ZoomRatio));
 	CenterWindow();
 
 // Navigate
-//	ChangeAmbient();
-//	Navigate(_T("file://") + dialogPath, navNoHistory);
 	TCHAR url[MAX_PATH * 3];
 	DWORD length = MAX_PATH * 3;
-	UrlCreateFromPath(dialogPath, url, &length, NULL);
-	Navigate(url, navNoHistory);
+	CComVariant flags((long)navNoHistory);
+	if (FAILED(UrlCreateFromPath(dialogPath, url, &length, NULL))
+	|| FAILED(m_pBrowserApp->Navigate(CComBSTR(url), &flags, NULL, NULL, NULL)))
+	{
+		PostMessage(WM_CLOSE);
+	}
 
 //	DebugPrint(_T("SetTimer(TIMER_INIT_DHTML_DIALOG,"));
 //	SetTimer(TIMER_INIT_DHTML_DIALOG, 100, 0);
@@ -219,12 +295,12 @@ void CDHtmlDialogEx::SetClientRect(DWORD sizeX, DWORD sizeY, DWORD menuLine)
 
 	WINDOWINFO wi = {0};
 	wi.cbSize = sizeof(WINDOWINFO);
-	GetWindowInfo(&wi);
+	::GetWindowInfo(m_hWnd, &wi);
 
 // 0x94CE004C
 
 	AdjustWindowRect(&rc, wi.dwStyle, TRUE);
-	SetWindowPos(&CWnd::wndTop, -1, -1,
+	SetWindowPos(HWND_TOP, -1, -1,
 		rc.right - rc.left,
 		rc.bottom - rc.top + GetSystemMetrics(SM_CYMENU) * menuLine,
 		SWP_NOMOVE);
@@ -232,7 +308,7 @@ void CDHtmlDialogEx::SetClientRect(DWORD sizeX, DWORD sizeY, DWORD menuLine)
 	GetClientRect(&clientRc);
 	if(clientRc.bottom - clientRc.top != sizeY)
 	{
-		SetWindowPos(&CWnd::wndTop , -1, -1, 
+		SetWindowPos(HWND_TOP, -1, -1,
 			rc.right - rc.left,
 			rc.bottom - rc.top + GetSystemMetrics(SM_CYMENU) * menuLine + sizeY - (clientRc.bottom - clientRc.top), SWP_NOMOVE);	
 	}
@@ -297,13 +373,10 @@ void CDHtmlDialogEx::ShowWindowEx(int nCmdShow)
 
 void CDHtmlDialogEx::SetElementPropertyEx(LPCTSTR szElementId, DISPID dispid, CString className)
 {
-	CComPtr<IDispatch> spdispElem;
+	CComPtr<IHTMLElement> spdispElem;
 
 	GetElement(szElementId, &spdispElem);
-	VARIANT v;
-	VariantInit(&v);
-	v.vt = VT_BSTR;
-	v.bstrVal = CComBSTR(className);
+	CComVariant v(className);
 
 	if(spdispElem)
 	{
@@ -316,7 +389,6 @@ void CDHtmlDialogEx::SetElementPropertyEx(LPCTSTR szElementId, DISPID dispid, CS
 				LOCALE_USER_DEFAULT, DISPATCH_PROPERTYPUT,
 				&dispparams, NULL, NULL, NULL);
 	}
-	VariantClear(&v);
 }
 
 void CDHtmlDialogEx::SetElementOuterHtmlEx(LPCTSTR szElementId, CString outerHtml)
@@ -343,13 +415,11 @@ INT CDHtmlDialogEx::CallScript(CString function, CString argument)
 {
 	CComPtr<IHTMLDocument2> pDocument;
 	HRESULT hr = GetDHtmlDocument(&pDocument);
-	if(hr != S_OK){DebugPrint(_T("CallScript - GetDHtmlDocument"));}
-	ASSERT( hr == S_OK );
+	if(FAILED(hr) || !pDocument) { return 0; }
 
 	CComPtr<IDispatch> script;
 	hr = pDocument->get_Script(&script);
-	if(hr != S_OK){DebugPrint(_T("CallScript - pDocument->get_Script"));}
-	ASSERT( hr == S_OK );
+	if(FAILED(hr) || !script) { return 0; }
 
 	CComBSTR name = CComBSTR(function);
 
@@ -360,16 +430,13 @@ INT CDHtmlDialogEx::CallScript(CString function, CString argument)
 			1,
 			LOCALE_SYSTEM_DEFAULT,
 			&dispid);
-	ASSERT( hr == S_OK );
-	if(hr != S_OK){DebugPrint(_T("CallScript - script->GetIDsOfNames"));}
+	if(FAILED(hr)) { DebugPrint(_T("CallScript - script->GetIDsOfNames")); return 0; }
 
 	CComVariant arg1 = CComVariant(argument);
 	DISPPARAMS params = {&arg1, NULL, 1, 0};
 
 	VARIANT ret;
 	VariantInit(&ret);
-
-	EXCEPINFO exp;
 
 	hr = script->Invoke(
 			dispid,
@@ -378,9 +445,8 @@ INT CDHtmlDialogEx::CallScript(CString function, CString argument)
 			DISPATCH_METHOD,
 			&params,
 			&ret,
-			&exp,
+			NULL,
 			NULL);
-	ASSERT( hr == S_OK );
 	if(hr != S_OK){DebugPrint(_T("CallScript - script->Invoke"));}
 
 	INT result = 0;
@@ -416,32 +482,6 @@ CString CDHtmlDialogEx::i18n(CString section, CString key, BOOL inEnglish)
 	}
 
 	return cstr;
-}
-
-/////////////////////////////////////////////////////////////////////////
-// Added 2010/10/3 http://msdn.microsoft.com/ja-jp/library/aa753258.aspx
-/////////////////////////////////////////////////////////////////////////
-
-STDMETHODIMP CDHtmlDialogEx::GetOptionKeyPath(LPOLESTR *pchKey, DWORD dw)
-{
-	HRESULT hr{};
-    WCHAR szKey[] = L"Software";
-	
-	size_t cbLength{};
-    hr = StringCbLengthW(szKey, 1280, &cbLength);
-    //  TODO: Add error handling code here.
-	if (SUCCEEDED(hr)) {
-		if (pchKey)
-		{
-			*pchKey = (LPOLESTR)CoTaskMemAlloc(cbLength + sizeof(WCHAR));
-				if (*pchKey)
-					hr = StringCbCopyW(*pchKey, cbLength + sizeof(WCHAR), szKey);
-		}
-		else
-			hr = E_INVALIDARG;
-	}
-
-    return hr;
 }
 
 void CDHtmlDialogEx::SetLabel(CString& label, CString element, CString title)
@@ -487,15 +527,6 @@ BOOL CDHtmlDialogEx::ClickCheck()
 	return FALSE;
 }
 
-STDMETHODIMP CDHtmlDialogEx::Invoke(DISPID dispIdMember, REFIID riid, LCID lcid, WORD wFlags, DISPPARAMS *pDispParams, VARIANT *pVarResult, EXCEPINFO *pExcepInfo, UINT *puArgErr)
-{
-	if(dispIdMember == DISPID_HTMLELEMENTEVENTS_ONCLICK && ClickCheck())
-	{
-		return CDHtmlEventSink::Invoke(dispIdMember, riid, lcid, wFlags, pDispParams, pVarResult, pExcepInfo, puArgErr);
-	}
-	return S_FALSE;
-}
-
 void CDHtmlDialogEx::OnTimer(UINT_PTR nIDEvent)
 {
 	if(nIDEvent == TIMER_INIT_DHTML_DIALOG)
@@ -507,8 +538,6 @@ void CDHtmlDialogEx::OnTimer(UINT_PTR nIDEvent)
 			InitDialogComplete();
 		}
 	}
-
-	return CDHtmlDialog::OnTimer(nIDEvent);
 }
 
 BOOL CDHtmlDialogEx::IsLoadHtmlCompleted()
@@ -529,5 +558,5 @@ BOOL CDHtmlDialogEx::IsLoadHtmlCompleted()
 
 void CDHtmlDialogEx::HideControl(int nIDDlgItem)
 {
-	GetDlgItem(nIDDlgItem)->ShowWindow(SW_HIDE);
+	::ShowWindow(GetDlgItem(nIDDlgItem), SW_HIDE);
 }

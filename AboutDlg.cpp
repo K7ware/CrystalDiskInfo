@@ -10,7 +10,6 @@
 #include "DiskInfoDlg.h"
 #include "AboutDlg.h"
 
-IMPLEMENT_DYNCREATE(CAboutDlg, CDialog)
 
 CAboutDlg::CAboutDlg(CWnd* pParent /*=NULL*/)
 	: CDialogFx(CAboutDlg::IDD, pParent)

@@ -6,10 +6,6 @@
 /*---------------------------------------------------------------------------*/
 #pragma once
 
-#ifndef __AFXWIN_H__
-	#error "include 'stdafx.h' before including this file for PCH"
-#endif
-
 #include "Resource.h"		// main symbols
 
 // #define THEME_DIR					_T("CdiResource\\themes\\")
@@ -50,7 +46,7 @@
 	#define PROJECT_COPYRIGHT   L"ShizukuCopyright"
 #endif
 
-class CDiskInfoApp : public CWinApp
+class CDiskInfoApp : public CAtlModuleT<CDiskInfoApp>
 {
 public:
 	CDiskInfoApp();
@@ -81,16 +77,10 @@ public:
 	DWORD m_ThemeIndex{};
 	DWORD m_LangIndex{};
 
-// Overrides
-	public:
-	virtual BOOL InitInstance();
+	int InitInstance();
 
-	private:
+private:
 	HANDLE hMutex{};
-
-// Implementation
-
-	DECLARE_MESSAGE_MAP()
 };
 
 extern CDiskInfoApp theApp;

@@ -8,18 +8,6 @@
 #include "stdafx.h"
 #include "ComboBoxFx.h"
 
-#if _MSC_VER <= 1310
-#define ON_WM_MOUSEHOVER() \
-	{ 0x2A1 /*WM_MOUSEHOVER*/, 0, 0, 0, AfxSig_vwp, \
-		(AFX_PMSG)(AFX_PMSGW) \
-		(static_cast< void (AFX_MSG_CALL CWnd::*)(UINT, CPoint) > (OnMouseHover)) },
-
-#define ON_WM_MOUSELEAVE() \
-	{ 0x2A3 /*WM_MOUSELEAVE*/, 0, 0, 0, AfxSig_vv, \
-		(AFX_PMSG)(AFX_PMSGW) \
-		(static_cast< void (AFX_MSG_CALL CWnd::*)(void) > (OnMouseLeave)) },
-#endif
-
 ////------------------------------------------------
 //   CComboBoxFx
 ////------------------------------------------------
@@ -75,7 +63,6 @@ CComboBoxFx::~CComboBoxFx()
 	m_BkBrush.DeleteObject();
 }
 
-IMPLEMENT_DYNAMIC(CComboBoxFx, CComboBox)
 
 BEGIN_MESSAGE_MAP(CComboBoxFx, CComboBox)
 	//{{AFX_MSG_MAP(CComboBoxFx)
@@ -162,7 +149,7 @@ BOOL CComboBoxFx::InitControl(int x, int y, int width, int height, double zoomRa
 		m_CtrlImage.Destroy();
 		m_CtrlImage.Create(m_CtrlSize.cx, m_CtrlSize.cy * m_ImageCount, 32);
 		m_CtrlBitmap.Detach();
-		m_CtrlBitmap.Attach((HBITMAP)m_CtrlImage);
+		m_CtrlBitmap.Attach((HBITMAP)m_CtrlImage, FALSE);
 		DWORD length = m_CtrlSize.cx * m_CtrlSize.cy * m_ImageCount * 4;
 		BYTE* bitmapBits = new BYTE[length];
 		m_CtrlBitmap.GetBitmapBits(length, bitmapBits);
@@ -274,7 +261,7 @@ HWND CComboBoxFx::GetListHwnd()
 #if _MSC_VER > 1310
 	COMBOBOXINFO info = { 0 };
 	info.cbSize = sizeof(COMBOBOXINFO);
-	GetComboBoxInfo(&info);
+	::GetComboBoxInfo(m_hWnd, &info);
 	
 	return info.hwndList;
 #else
@@ -336,13 +323,15 @@ void CComboBoxFx::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 		bkColorSelected = m_BkColorSelected;
 	}
 
-	CDC* pDC = CDC::FromHandle(lpDrawItemStruct->hDC);
+	CDC itemDC(lpDrawItemStruct->hDC);
+
+	CDC* pDC = &itemDC;
 	LoadCtrlBk(pDC);
 	CString title;
 	GetLBText(lpDrawItemStruct->itemID, title);
 
 	CBrush Brush;
-	CBrush* pOldBrush;
+	HGDIOBJ pOldBrush;
 	if (lpDrawItemStruct->rcItem.left != 0 && !m_bHighContrast)
 	{
 		DrawControl(title, pDC, lpDrawItemStruct, m_CtrlBitmap, m_BkBitmap, ControlImageNormal);
@@ -396,18 +385,18 @@ void CComboBoxFx::MeasureItem(LPMEASUREITEMSTRUCT lpMeasureItemStruct)
 void CComboBoxFx::DrawControl(CString title, CDC* drawDC, LPDRAWITEMSTRUCT lpDrawItemStruct, CBitmap& ctrlBitmap, CBitmap& bkBitmap, int no)
 {
 	CDC* pMemDC = new CDC;
-	CBitmap* pOldMemBitmap;
+	HGDIOBJ pOldMemBitmap;
 	pMemDC->CreateCompatibleDC(drawDC);
 	pOldMemBitmap = pMemDC->SelectObject(&ctrlBitmap);
 	CDC* pBkDC = new CDC;
-	CBitmap* pOldBkBitmap;
+	HGDIOBJ pOldBkBitmap;
 	pBkDC->CreateCompatibleDC(drawDC);
 	pOldBkBitmap = pBkDC->SelectObject(&bkBitmap);
 
 	CBitmap DrawBmp;
 	DrawBmp.CreateCompatibleBitmap(drawDC, m_CtrlSize.cx, m_CtrlSize.cy);
 	CDC* pDrawBmpDC = new CDC;
-	CBitmap* pOldDrawBitmap;
+	HGDIOBJ pOldDrawBitmap;
 	pDrawBmpDC->CreateCompatibleDC(drawDC);
 	pOldDrawBitmap = pDrawBmpDC->SelectObject(&DrawBmp);
 
@@ -417,6 +406,7 @@ void CComboBoxFx::DrawControl(CString title, CDC* drawDC, LPDRAWITEMSTRUCT lpDra
 	{
 		if (m_CtrlImage.GetBPP() == 32)
 		{
+			CBitmap bitmap32;
 			CBitmap* bk32Bitmap;
 			CImage bk32Image;
 			if (color == 32)
@@ -427,7 +417,8 @@ void CComboBoxFx::DrawControl(CString title, CDC* drawDC, LPDRAWITEMSTRUCT lpDra
 			{
 				bk32Image.Create(m_CtrlSize.cx, m_CtrlSize.cy, 32);
 				::BitBlt(bk32Image.GetDC(), 0, 0, m_CtrlSize.cx, m_CtrlSize.cy, *pBkDC, 0, 0, SRCCOPY);
-				bk32Bitmap = CBitmap::FromHandle((HBITMAP)bk32Image);
+				bitmap32.Attach((HBITMAP)bk32Image, FALSE);
+				bk32Bitmap = &bitmap32;
 			}
 
 			BITMAP CtlBmpInfo, DstBmpInfo;
@@ -494,13 +485,13 @@ void CComboBoxFx::DrawControl(CString title, CDC* drawDC, LPDRAWITEMSTRUCT lpDra
 		drawDC->BitBlt(0, 0, m_CtrlSize.cx, m_CtrlSize.cy, pDrawBmpDC, 0, 0, SRCCOPY);
 	}
 
-	pDrawBmpDC->SelectObject(&pOldDrawBitmap);
+	pDrawBmpDC->SelectObject(pOldDrawBitmap);
 	pDrawBmpDC->DeleteDC();
 	delete pDrawBmpDC;
-	pMemDC->SelectObject(&pOldMemBitmap);
+	pMemDC->SelectObject(pOldMemBitmap);
 	pMemDC->DeleteDC();
 	delete pMemDC;
-	pBkDC->SelectObject(&pOldBkBitmap);
+	pBkDC->SelectObject(pOldBkBitmap);
 	pBkDC->DeleteDC();
 	delete pBkDC;
 }
@@ -555,7 +546,7 @@ BOOL CComboBoxFx::LoadBitmap(HBITMAP hBitmap)
 	if (m_bHighContrast) { return FALSE; }
 
 	m_CtrlBitmap.Detach();
-	m_CtrlBitmap.Attach(hBitmap);
+	m_CtrlBitmap.Attach(hBitmap, FALSE);
 
 	return SetBitmap(m_CtrlBitmap);
 }
@@ -609,7 +600,7 @@ void CComboBoxFx::LoadCtrlBk(CDC* drawDC)
 
 		if (!m_bBkLoad)
 		{
-			CBitmap* pOldBitmap;
+			HGDIOBJ pOldBitmap;
 			CDC* pMemDC = new CDC;
 			pMemDC->CreateCompatibleDC(drawDC);
 			pOldBitmap = pMemDC->SelectObject(&m_BkBitmap);
@@ -714,13 +705,11 @@ void CComboBoxFx::OnMouseMove(UINT nFlags, CPoint point)
 	}
 #endif
 
-	CComboBox::OnMouseMove(nFlags, point);
 }
 
 void CComboBoxFx::OnMouseHover(UINT nFlags, CPoint point)
 {
 #if _MSC_VER > 1310
-	CComboBox::OnMouseHover(nFlags, point);
 #endif
 	m_bHover = TRUE;
 	Invalidate();
@@ -729,7 +718,6 @@ void CComboBoxFx::OnMouseHover(UINT nFlags, CPoint point)
 void CComboBoxFx::OnMouseLeave()
 {
 #if _MSC_VER > 1310
-	CComboBox::OnMouseLeave();
 #endif
 	m_bTrackingNow = FALSE;
 	m_bHover = FALSE;
@@ -753,7 +741,7 @@ BOOL CComboBoxFx::OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message)
 	HCURSOR hCursor = NULL;
 	if (m_bHandCursor)
 	{
-		hCursor = AfxGetApp()->LoadStandardCursor(IDC_HAND);
+		hCursor = ::LoadCursor(NULL, IDC_HAND);
 		if (hCursor)
 		{
 			::SetCursor(hCursor);
@@ -761,7 +749,7 @@ BOOL CComboBoxFx::OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message)
 	}
 	else
 	{
-		hCursor = AfxGetApp()->LoadStandardCursor(IDC_ARROW);
+		hCursor = ::LoadCursor(NULL, IDC_ARROW);
 		if (hCursor)
 		{
 			::SetCursor(hCursor);
@@ -825,12 +813,4 @@ void CComboBoxFx::InitToolTip()
 		m_ToolTip.SetDelayTime(TTDT_INITIAL, 500);
 		m_ToolTip.SetDelayTime(TTDT_RESHOW, 100);
 	}
-}
-
-BOOL CComboBoxFx::PreTranslateMessage(MSG* pMsg)
-{
-	InitToolTip();
-	m_ToolTip.RelayEvent(pMsg);
-
-	return CComboBox::PreTranslateMessage(pMsg);
 }

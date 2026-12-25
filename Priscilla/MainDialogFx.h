@@ -44,7 +44,6 @@ protected:
 	CString GetRandomTheme();
 	void SaveImageDlg(CImage* image);
 
-	virtual LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam);
 	virtual BOOL OnInitDialog();
 	virtual BOOL OnCommand(WPARAM wParam, LPARAM lParam);
 	virtual BOOL CheckThemeEdition(CString name);
@@ -66,10 +65,10 @@ protected:
 	// Theme
 	CString m_ThemeKeyName;
 	CString m_RecommendTheme;
-	CStringArray m_MenuArrayTheme;
+	CArrayFx<CString> m_MenuArrayTheme;
 
 	// Language
-	CStringArray m_MenuArrayLang;
+	CArrayFx<CString> m_MenuArrayLang;
 
 #ifdef OPTION_TASK_TRAY
 	// Task Tray

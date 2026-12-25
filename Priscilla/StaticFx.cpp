@@ -8,18 +8,6 @@
 #include "stdafx.h"
 #include "StaticFx.h"
 
-#if _MSC_VER <= 1310
-#define ON_WM_MOUSEHOVER() \
-	{ 0x2A1 /*WM_MOUSEHOVER*/, 0, 0, 0, AfxSig_vwp, \
-		(AFX_PMSG)(AFX_PMSGW) \
-		(static_cast< void (AFX_MSG_CALL CWnd::*)(UINT, CPoint) > (OnMouseHover)) },
-
-#define ON_WM_MOUSELEAVE() \
-	{ 0x2A3 /*WM_MOUSELEAVE*/, 0, 0, 0, AfxSig_vv, \
-		(AFX_PMSG)(AFX_PMSGW) \
-		(static_cast< void (AFX_MSG_CALL CWnd::*)(void) > (OnMouseLeave)) },
-#endif
-
 ////------------------------------------------------
 //   CStaticFx
 ////------------------------------------------------
@@ -77,7 +65,6 @@ CStaticFx::~CStaticFx()
 {
 }
 
-IMPLEMENT_DYNAMIC(CStaticFx, CStatic)
 
 BEGIN_MESSAGE_MAP(CStaticFx, CStatic)
 	//{{AFX_MSG_MAP(CStaticFx)
@@ -161,7 +148,7 @@ BOOL CStaticFx::InitControl(int x, int y, int width, int height, double zoomRati
 		m_CtrlImage.Destroy();
 		m_CtrlImage.Create(m_CtrlSize.cx, m_CtrlSize.cy * m_ImageCount, 32);
 		m_CtrlBitmap.Detach();
-		m_CtrlBitmap.Attach((HBITMAP)m_CtrlImage);
+		m_CtrlBitmap.Attach((HBITMAP)m_CtrlImage, FALSE);
 		DWORD length = m_CtrlSize.cx * m_CtrlSize.cy * m_ImageCount * 4;
 		BYTE* bitmapBits = new BYTE[length];
 		m_CtrlBitmap.GetBitmapBits(length, bitmapBits);
@@ -289,7 +276,8 @@ void CStaticFx::SetTextFormat(UINT format)
 
 void CStaticFx::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 {
-	CDC* drawDC = CDC::FromHandle(lpDrawItemStruct->hDC);
+	CDC itemDC(lpDrawItemStruct->hDC);
+	CDC* drawDC = &itemDC;
 	LoadCtrlBk(drawDC);
 
 	DrawControl(drawDC, lpDrawItemStruct, m_CtrlBitmap, m_BkBitmap, ControlImageNormal);
@@ -298,7 +286,7 @@ void CStaticFx::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 void CStaticFx::DrawControl(CDC* drawDC, LPDRAWITEMSTRUCT lpDrawItemStruct, CBitmap& ctrlBitmap, CBitmap& bkBitmap, int no)
 {
 	CDC* pMemDC = new CDC;
-	CBitmap* pOldMemBitmap;
+	HGDIOBJ pOldMemBitmap;
 	if(m_hPal && drawDC->GetDeviceCaps(RASTERCAPS) & RC_PALETTE)
 	{
 		SelectPalette( drawDC->GetSafeHdc(), m_hPal, FALSE );
@@ -314,7 +302,7 @@ void CStaticFx::DrawControl(CDC* drawDC, LPDRAWITEMSTRUCT lpDrawItemStruct, CBit
 	}
 	pOldMemBitmap = pMemDC->SelectObject(&ctrlBitmap);
 	CDC* pBkDC = new CDC;
-	CBitmap* pOldBkBitmap;
+	HGDIOBJ pOldBkBitmap;
 	pBkDC->CreateCompatibleDC(drawDC);
 	if(m_hPal && pBkDC->GetDeviceCaps(RASTERCAPS) & RC_PALETTE)
 	{
@@ -327,7 +315,7 @@ void CStaticFx::DrawControl(CDC* drawDC, LPDRAWITEMSTRUCT lpDrawItemStruct, CBit
 	CBitmap DrawBmp;
 	DrawBmp.CreateCompatibleBitmap(drawDC, m_CtrlSize.cx, m_CtrlSize.cy);
 	CDC* pDrawBmpDC = new CDC;
-	CBitmap* pOldDrawBitmap;
+	HGDIOBJ pOldDrawBitmap;
 	pDrawBmpDC->CreateCompatibleDC(drawDC);
 	if(m_hPal && pDrawBmpDC->GetDeviceCaps(RASTERCAPS) & RC_PALETTE)
 	{
@@ -343,6 +331,7 @@ void CStaticFx::DrawControl(CDC* drawDC, LPDRAWITEMSTRUCT lpDrawItemStruct, CBit
 	{
 		if (m_CtrlImage.GetBPP() == 32)
 		{
+			CBitmap bitmap32;
 			CBitmap* bk32Bitmap;
 			CImage bk32Image;
 			if (color == 32)
@@ -353,7 +342,8 @@ void CStaticFx::DrawControl(CDC* drawDC, LPDRAWITEMSTRUCT lpDrawItemStruct, CBit
 			{
 				bk32Image.Create(m_CtrlSize.cx, m_CtrlSize.cy, 32);
 				::StretchBlt(bk32Image.GetDC(), 0, 0, m_CtrlSize.cx, m_CtrlSize.cy, *pBkDC, 0, 0, m_CtrlSize.cx, m_CtrlSize.cy, SRCCOPY);
-				bk32Bitmap = CBitmap::FromHandle((HBITMAP)bk32Image);
+				bitmap32.Attach((HBITMAP)bk32Image, FALSE);
+				bk32Bitmap = &bitmap32;
 			}
 
 			BITMAP CtlBmpInfo, DstBmpInfo;
@@ -522,13 +512,13 @@ void CStaticFx::DrawControl(CDC* drawDC, LPDRAWITEMSTRUCT lpDrawItemStruct, CBit
 		pen2.DeleteObject();
 	}
 
-	pDrawBmpDC->SelectObject(&pOldDrawBitmap);
+	pDrawBmpDC->SelectObject(pOldDrawBitmap);
 	pDrawBmpDC->DeleteDC();
 	delete pDrawBmpDC;
-	pMemDC->SelectObject(&pOldMemBitmap);
+	pMemDC->SelectObject(pOldMemBitmap);
 	pMemDC->DeleteDC();
 	delete pMemDC;
-	pBkDC->SelectObject(&pOldBkBitmap);
+	pBkDC->SelectObject(pOldBkBitmap);
 	pBkDC->DeleteDC();
 	delete pBkDC;
 
@@ -635,7 +625,7 @@ BOOL CStaticFx::LoadBitmap(HBITMAP hBitmap)
 	if (m_bHighContrast) { return FALSE; }
 
 	m_CtrlBitmap.Detach();
-	m_CtrlBitmap.Attach(hBitmap);
+	m_CtrlBitmap.Attach(hBitmap, FALSE);
 
 	return SetBitmap(m_CtrlBitmap);
 }
@@ -690,7 +680,7 @@ void CStaticFx::LoadCtrlBk(CDC* drawDC)
 
 		if (!m_bBkLoad)
 		{
-			CBitmap* pOldBitmap;
+			HGDIOBJ pOldBitmap;
 			CDC* pMemDC = new CDC;
 			pMemDC->CreateCompatibleDC(drawDC);
 			pOldBitmap = pMemDC->SelectObject(&m_BkBitmap);
@@ -789,13 +779,11 @@ void CStaticFx::OnMouseMove(UINT nFlags, CPoint point)
 	}
 #endif
 
-	CStatic::OnMouseMove(nFlags, point);
 }
 
 void CStaticFx::OnMouseHover(UINT nFlags, CPoint point)
 {
 #if _MSC_VER > 1310
-	CStatic::OnMouseHover(nFlags, point);
 #endif
 
 	m_bHover = TRUE;
@@ -805,7 +793,6 @@ void CStaticFx::OnMouseHover(UINT nFlags, CPoint point)
 void CStaticFx::OnMouseLeave()
 {
 #if _MSC_VER > 1310
-	CStatic::OnMouseLeave();
 #endif
 
 	m_bTrackingNow = FALSE;
@@ -830,7 +817,7 @@ BOOL CStaticFx::OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message)
 	HCURSOR hCursor = NULL;
 	if (m_bHandCursor)
 	{
-		hCursor = AfxGetApp()->LoadStandardCursor(IDC_HAND);
+		hCursor = ::LoadCursor(NULL, IDC_HAND);
 		if (hCursor)
 		{
 			::SetCursor(hCursor);
@@ -838,7 +825,7 @@ BOOL CStaticFx::OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message)
 	}
 	else
 	{
-		hCursor = AfxGetApp()->LoadStandardCursor(IDC_ARROW);
+		hCursor = ::LoadCursor(NULL, IDC_ARROW);
 		if (hCursor)
 		{
 			::SetCursor(hCursor);
@@ -903,13 +890,6 @@ void CStaticFx::InitToolTip()
 	}
 }
 
-BOOL CStaticFx::PreTranslateMessage(MSG* pMsg)
-{
-	InitToolTip();
-	m_ToolTip.RelayEvent(pMsg);
-
-	return CStatic::PreTranslateMessage(pMsg);
-}
 
 BOOL CStaticFx::OnEraseBkgnd(CDC* pDC)
 {

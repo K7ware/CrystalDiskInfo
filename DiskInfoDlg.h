@@ -199,7 +199,7 @@ protected:
 	DWORD m_RawValues;
 	BOOL m_NowDetectingUnitPowerOnHours;
 
-	CArray<DWORD, DWORD> m_GraphProcessId;
+	CArrayFx<DWORD> m_GraphProcessId;
 
 	int m_SizeX{};
 	int m_SizeY{};

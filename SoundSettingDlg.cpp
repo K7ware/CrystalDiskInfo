@@ -10,7 +10,6 @@
 #include "DiskInfoDlg.h"
 #include "SoundSettingDlg.h"
 
-IMPLEMENT_DYNCREATE(CSoundSettingDlg, CDialog)
 
 static CDiskInfoDlg* p;
 
@@ -139,15 +138,13 @@ void CSoundSettingDlg::UpdateDialogSize()
 
 void CSoundSettingDlg::OnSelectFile()
 {
-	CFileDialog dlg(TRUE, _T(""), _T(""), OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_EXPLORER,
-		i18n(_T("Customize"), _T("SUPPORTED_SOUND_FORMAT"))
+	CString filter = i18n(_T("Customize"), _T("SUPPORTED_SOUND_FORMAT"))
 		+ _T("|*.wav;*.mp3;*.opus;|WAVE (*.wav)|*.wav|MP3 (*.mp3)|*.mp3|Opus (*.opus)|*.opus|")
 		+ i18n(_T("Customize"), _T("ALL_FILES"))
-		+ _T(" (*.*)|*.*||"));
+		+ _T(" (*.*)|*.*||");
 
-	if(dlg.DoModal() == IDOK)
+	if(FileDialogFx(m_hWnd, TRUE, m_FilePath, filter))
 	{
-		m_FilePath = dlg.GetPathName();
 		WritePrivateProfileStringFx(_T("Setting"), _T("AlertSoundPath"), m_FilePath, m_Ini);
 		m_CtrlFilePath.SetToolTipText(m_FilePath);
 		UpdateData(FALSE);
@@ -203,26 +200,16 @@ void CSoundSettingDlg::OnCancel()
 
 HBRUSH CSoundSettingDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 {
-	HBRUSH hbr = CDialogFx::OnCtlColor(pDC, pWnd, nCtlColor);
-
-	switch (nCtlColor)
+	if (nCtlColor == CTLCOLOR_STATIC && pWnd->m_hWnd == m_CtrlSlider.m_hWnd && !m_CtrlSlider.m_bHighContrast)
 	{
-	case CTLCOLOR_STATIC:
-		if (pWnd->m_hWnd == m_CtrlSlider.m_hWnd && !m_CtrlSlider.m_bHighContrast)
-		{
-			pDC->SetBkMode(TRANSPARENT);
-			return m_CtrlSlider.m_BkBrush;
-		}
-		return hbr;
-		break;
-	default:
-		return hbr;
+		pDC->SetBkMode(TRANSPARENT);
+		return m_CtrlSlider.m_BkBrush;
 	}
+	return NULL;
 }
 
 void CSoundSettingDlg::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
 {
-	CDialogFx::OnHScroll(nSBCode, nPos, pScrollBar);
 
 	CString cstr;
 	cstr.Format(L"%d", m_CtrlSlider.GetPos());

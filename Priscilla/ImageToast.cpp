@@ -20,28 +20,11 @@ using namespace Gdiplus;
 static const UINT IDT_CLOSE = 1;
 static const UINT IDT_FADE  = 2;
 
-BEGIN_MESSAGE_MAP(CImageToast, CWnd)
-    ON_WM_CREATE()
-    ON_WM_TIMER()
-    ON_WM_LBUTTONDOWN()
-    ON_WM_RBUTTONDOWN()
-    ON_WM_ERASEBKGND()
-    ON_WM_KEYDOWN()
-END_MESSAGE_MAP()
-
 CImageToast::CImageToast() {}
 CImageToast::~CImageToast() {
+    if (m_hWnd) DestroyWindow();
     if (m_hDib) { ::DeleteObject(m_hDib); m_hDib = nullptr; }
 }
-
-int CImageToast::OnCreate(LPCREATESTRUCT lpCreateStruct)
-{
-    if (CWnd::OnCreate(lpCreateStruct) == -1)
-        return -1;
-    return 0;
-}
-
-BOOL CImageToast::OnEraseBkgnd(CDC* /*pDC*/) { return TRUE; }
 
 void CImageToast::OnLButtonDown(UINT, CPoint)
 {
@@ -49,25 +32,14 @@ void CImageToast::OnLButtonDown(UINT, CPoint)
     BeginClose(FALSE);
 }
 
-void CImageToast::OnRButtonDown(UINT, CPoint)
-{
-    BeginClose(FALSE);
-}
-
-void CImageToast::OnKeyDown(UINT, UINT, UINT)
-{
-    BeginClose(FALSE);
-}
-
 BOOL CImageToast::EnsureWindowCreated()
 {
     if (m_hWnd && ::IsWindow(m_hWnd)) return TRUE;
 
-    CString cls = AfxRegisterWndClass(0, ::LoadCursor(nullptr, IDC_HAND), 0, 0);
     DWORD ex = WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_LAYERED;
     DWORD st = WS_POPUP;
 
-    if (!CreateEx(ex, cls, _T(""), st, CRect(0,0,0,0), nullptr, 0))
+    if (!Create(nullptr, CRect(0,0,0,0), _T(""), st, ex))
         return FALSE;
 
     ShowWindow(SW_SHOWNOACTIVATE);
@@ -215,7 +187,6 @@ void CImageToast::OnTimer(UINT_PTR id)
         }
         return;
     }
-    CWnd::OnTimer(id);
 }
 
 BOOL CImageToast::Show(LPCWSTR pngPath, UINT showMillis, BOOL enableFade, BYTE maxAlpha,

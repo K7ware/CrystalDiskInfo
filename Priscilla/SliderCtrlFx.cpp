@@ -9,7 +9,6 @@
 #include "SliderCtrlFx.h"
 #include "OsInfoFx.h"
 
-IMPLEMENT_DYNAMIC(CSliderCtrlFx, CSliderCtrl)
 
 CSliderCtrlFx::CSliderCtrlFx()
 {
@@ -99,7 +98,7 @@ void CSliderCtrlFx::LoadCtrlBk(CDC* drawDC)
 
 		if (!m_bBkLoad)
 		{
-			CBitmap* pOldBitmap;
+			HGDIOBJ pOldBitmap;
 			CDC* pMemDC = new CDC;
 			pMemDC->CreateCompatibleDC(drawDC);
 			pOldBitmap = pMemDC->SelectObject(&m_BkBitmap);

@@ -7,14 +7,12 @@
 
 #pragma once
 
-#include "afxwin.h"
 #include "ButtonFx.h"
 #include "ComboBoxFx.h"
 #include "FontComboBoxFx.h"
 
 class CFontSelectionDlg : public CDialogFx
 {
-	DECLARE_DYNAMIC(CFontSelectionDlg)
 
 	static const int SIZE_X = 480;
 	static const int SIZE_Y = 204;

@@ -12,7 +12,6 @@
 
 static CDiskInfoDlg* p;
 
-IMPLEMENT_DYNAMIC(CHealthDlg, CDialog)
 
 CHealthDlg::CHealthDlg(CWnd* pParent /*=NULL*/)
 	: CDialogFx(CHealthDlg::IDD, pParent)
@@ -331,7 +330,6 @@ void CHealthDlg::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
 
 	UpdateData(FALSE);
 
-	CDialogFx::OnHScroll(nSBCode, nPos, pScrollBar);
 }
 
 void CHealthDlg::UpdateSelectDisk(DWORD index)

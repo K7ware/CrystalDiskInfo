@@ -12,7 +12,6 @@
 
 class CAboutDlg : public CDialogFx
 {
-	DECLARE_DYNCREATE(CAboutDlg)
 
 #ifdef SUISHO_AOI_SUPPORT
 	static const int SIZE_X = 640;

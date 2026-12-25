@@ -10,12 +10,11 @@
 #include "GraphDlg.h"
 #include "OptionDlg.h"
 
-IMPLEMENT_DYNCREATE(COptionDlg, CDHtmlDialog)
 
 COptionDlg::COptionDlg(CWnd* pParent /*=NULL*/)
 	: CDHtmlDialogEx(COptionDlg::IDD, COptionDlg::IDH, pParent)
 {
-	_tcscpy_s(m_Ini, MAX_PATH, ((CDiskInfoApp*)AfxGetApp())->m_Ini.GetString());
+	_tcscpy_s(m_Ini, MAX_PATH, theApp.m_Ini.GetString());
 	
 	m_CurrentLangPath = ((CDHtmlMainDialog*)pParent)->m_CurrentLangPath;
 	m_DefaultLangPath = ((CDHtmlMainDialog*)pParent)->m_DefaultLangPath;
@@ -110,12 +109,12 @@ void COptionDlg::DoDataExchange(CDataExchange* pDX)
 
 BOOL COptionDlg::OnInitDialog()
 {
-	CDHtmlDialogEx::OnInitDialog();
+	if (!CDHtmlDialogEx::OnInitDialog()) { return FALSE; }
 
 	SetWindowText(L"  " + i18n(_T("WindowTitle"), _T("CUSTOMIZE")));
 
 	EnableDpiAware();
-	InitDialogEx(SIZE_X, SIZE_Y, ((CDiskInfoApp*)AfxGetApp())->m_OptionDlgPath);
+	InitDialogEx(SIZE_X, SIZE_Y, theApp.m_OptionDlgPath);
 
 	return TRUE;
 }
@@ -299,10 +298,13 @@ HRESULT COptionDlg::OnSelect80(IHTMLElement* /*pElement*/){ SelectColor(80); ret
 
 void COptionDlg::SelectColor(DWORD i)
 {
-	CColorDialog dlg;
-	if(dlg.DoModal() == IDOK)
+	static COLORREF customColors[16] = {};
+	CHOOSECOLOR dlg = { sizeof(dlg) };
+	dlg.hwndOwner = m_hWnd;
+	dlg.lpCustColors = customColors;
+	if(ChooseColor(&dlg))
 	{
-		COLORREF color = dlg.GetColor();
+		COLORREF color = dlg.rgbResult;
 		CString cstr1, cstr2;
 		cstr1.Format(_T("%d"), i);
 		cstr2.Format(_T("#%02x%02x%02x"), GetRValue(color), GetGValue(color), GetBValue(color));
@@ -317,15 +319,13 @@ void COptionDlg::SelectColor(DWORD i)
 
 HRESULT COptionDlg::OnSelectBkImage(IHTMLElement* /*pElement*/)
 {
-	CFileDialog dlg(TRUE, _T(""), _T(""), OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_EXPLORER,
-		i18n(_T("Customize"), _T("SUPPORTED_IMAGE_FORMAT"))
+	CString filter = i18n(_T("Customize"), _T("SUPPORTED_IMAGE_FORMAT"))
 		+ _T("|*.bmp;*.png;*.jpg;*.jpeg;*.gif|BMP (*.bmp)|*.bmp|PNG (*.png)|*.png|JPEG (*.jpg *.jpeg)|*.jpg;*.jpeg|GIF (*.gif)|*.gif;|")
 		+ i18n(_T("Customize"), _T("ALL_FILES"))
-		+ _T(" (*.*)|*.*||"));
+		+ _T(" (*.*)|*.*||");
 
-	if(dlg.DoModal() == IDOK)
+	if(FileDialogFx(m_hWnd, TRUE, m_BkImage, filter))
 	{
-		m_BkImage = dlg.GetPathName();
 		WritePrivateProfileStringFx(_T("Customize"), _T("GraphBkImage"), m_BkImage, m_Ini);
 		SetElementPropertyEx(_T("GraphBkImage"), DISPID_IHTMLELEMENT_TITLE, m_BkImage);
 		UpdateData(FALSE);

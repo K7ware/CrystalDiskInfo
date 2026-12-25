@@ -11,7 +11,6 @@
 
 class CFontComboBox : public CComboBoxFx
 {
-	DECLARE_DYNAMIC(CFontComboBox)
 
 public:
 	CFontComboBox();

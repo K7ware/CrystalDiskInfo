@@ -12,7 +12,6 @@
 
 class CListCtrlFx : public CListCtrl
 {
-	DECLARE_DYNAMIC(CListCtrlFx)
 
 public:
 	CListCtrlFx();

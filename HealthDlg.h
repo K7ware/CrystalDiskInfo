@@ -14,7 +14,6 @@
 
 class CHealthDlg : public CDialogFx
 {
-	DECLARE_DYNAMIC(CHealthDlg)
 
 	static const int SIZE_X = 400;
 	static const int SIZE_Y = 304;

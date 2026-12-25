@@ -9,10 +9,6 @@
 #include "DiskInfo.h"
 #include "DiskInfoDlg.h"
 
-#ifdef _DEBUG
-#define new DEBUG_NEW
-#endif
-
 CString CDiskInfoDlg::__Number(DWORD value)
 {
 	CString cstr;
@@ -994,8 +990,8 @@ void CDiskInfoDlg::SaveText(CString fileName)
 	{
 		CT2A utf8(clip, CP_UTF8);
 
-		CFile file;
-		if (file.Open(fileName, CFile::modeCreate | CFile::modeWrite))
+		CAtlFile file;
+		if (SUCCEEDED(file.Create(fileName, GENERIC_WRITE, 0, CREATE_ALWAYS)))
 		{
 			file.Write((char*)utf8, (UINT)strlen(utf8));
 			file.Close();

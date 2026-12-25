@@ -28,22 +28,21 @@
 #define SMART_WEAR_LEVELING_COUNT          311
 #define SMART_LIFE                         312
 
-IMPLEMENT_DYNCREATE(CGraphDlg, CDHtmlDialog)
 
 CGraphDlg::CGraphDlg(CWnd* pParent /*=NULL*/, int defaultDisk)
 	: CDHtmlMainDialog(CGraphDlg::IDD, CGraphDlg::IDH,
-	((CDiskInfoApp*)AfxGetApp())->m_ThemeDir,
-	((CDiskInfoApp*)AfxGetApp())->m_ThemeIndex,
-	((CDiskInfoApp*)AfxGetApp())->m_LangDir,
-	((CDiskInfoApp*)AfxGetApp())->m_LangIndex,
+	theApp.m_ThemeDir,
+	theApp.m_ThemeIndex,
+	theApp.m_LangDir,
+	theApp.m_LangIndex,
 	pParent)
 {
 	CString cstr;
 
-	m_hIcon = AfxGetApp()->LoadIcon(IDR_MAINFRAME);
-	m_hIconMini = AfxGetApp()->LoadIcon(IDI_MINI_ICON);
-	m_SmartDir = ((CDiskInfoApp*)AfxGetApp())->m_SmartDir;
-	_tcscpy_s(m_Ini, MAX_PATH, ((CDiskInfoApp*)AfxGetApp())->m_Ini.GetString());
+	m_hIcon = ::LoadIcon(_AtlBaseModule.GetResourceInstance(), MAKEINTRESOURCE(IDR_MAINFRAME));
+	m_hIconMini = ::LoadIcon(_AtlBaseModule.GetResourceInstance(), MAKEINTRESOURCE(IDI_MINI_ICON));
+	m_SmartDir = theApp.m_SmartDir;
+	_tcscpy_s(m_Ini, MAX_PATH, theApp.m_Ini.GetString());
 	m_bSmartEnglish = (BOOL)GetPrivateProfileInt(_T("Setting"), _T("SmartEnglish"), 0, m_Ini);
 
 	InitVars(defaultDisk);
@@ -138,7 +137,7 @@ void CGraphDlg::DoDataExchange(CDataExchange* pDX)
 
 BOOL CGraphDlg::OnInitDialog()
 {
-	CDHtmlMainDialog::OnInitDialog();
+	if (!CDHtmlMainDialog::OnInitDialog()) { return FALSE; }
 
 	SetIcon(m_hIcon, TRUE);			// Set big icon
 	SetIcon(m_hIconMini, FALSE);	// Set small icon
@@ -152,7 +151,7 @@ BOOL CGraphDlg::OnInitDialog()
 
 	m_IeVersion = GetIeVersion();
 
-	InitDialogEx(m_SizeX, m_SizeY, ((CDiskInfoApp*)AfxGetApp())->m_GraphDlgPath);
+	InitDialogEx(m_SizeX, m_SizeY, theApp.m_GraphDlgPath);
 
 	return TRUE;
 }
@@ -182,8 +181,8 @@ BEGIN_MESSAGE_MAP(CGraphDlg, CDHtmlMainDialog)
 	ON_COMMAND(ID_POINT_5000, &CGraphDlg::OnPoint5000)
 	ON_COMMAND(ID_POINT_ALL, &CGraphDlg::OnPointAll)
 	ON_COMMAND(ID_CUSTOMIZE, &CGraphDlg::OnCustomize)
-	ON_MESSAGE(MY_UPDATE_BG_IMAGE, OnUpdateBkImage)
-	ON_MESSAGE(MY_UPDATE_LINE_COLOR, OnUpdateLineColor)
+	ON_MESSAGE(MY_UPDATE_BG_IMAGE, &CGraphDlg::OnUpdateBkImage)
+	ON_MESSAGE(MY_UPDATE_LINE_COLOR, &CGraphDlg::OnUpdateLineColor)
 	ON_COMMAND(ID_MDHM, &CGraphDlg::OnMdhm)
 	ON_COMMAND(ID_MD, &CGraphDlg::OnMd)
 	ON_COMMAND(ID_YMDHM, &CGraphDlg::OnYmdhm)
@@ -354,7 +353,7 @@ void CGraphDlg::OnPaint()
 	}
 	else
 	{
-		CDHtmlMainDialog::OnPaint();
+		CPaintDC dc(this);
 	}
 }
 
@@ -957,7 +956,7 @@ BOOL CGraphDlg::UpdateGraph()
 {
 	CString cstr, line, values, thresholds, maxMin, points;
 	CString smartFile, fileName;
-	CStdioFile inFile;
+	CTextFileFx inFile;
 	DWORD threshold = 0;
 	int max = -1, min = -1;
 
@@ -1028,7 +1027,7 @@ BOOL CGraphDlg::UpdateGraph()
 		smartFile = m_SmartDir;
 		smartFile += GetModelSerial(m_Model[i], m_Serial[i]);
 		smartFile += _T("\\") + fileName + _T(".csv");
-		if(! inFile.Open(smartFile, CFile::modeRead | CFile::typeText))
+		if(! inFile.Open(smartFile))
 		{
 			continue;
 		}
@@ -1037,26 +1036,12 @@ BOOL CGraphDlg::UpdateGraph()
 			int end = 0;
 			int start = 0;
 			int count = 0;
-			CStringArray lines;
-			/*
-			while(inFile.ReadString(line) != NULL)
+			CArrayFx<CString> lines;
+			while (inFile.ReadString(line))
 			{
-				if(line.GetLength() > 0)
+				if (line.GetLength() > 0)
 				{
 					count++;
-				}
-			}
-			*/
-
-			// 20140602 - Skip null
-			while (inFile.GetPosition() < inFile.GetLength())
-			{
-				while (inFile.ReadString(line) != NULL)
-				{
-					if (line.GetLength() > 0)
-					{
-						count++;
-					}
 				}
 			}
 
@@ -1072,20 +1057,17 @@ BOOL CGraphDlg::UpdateGraph()
 			}
 			inFile.SeekToBegin();
 			count = 0;
-			while (inFile.GetPosition() < inFile.GetLength())
+			while (inFile.ReadString(line))
 			{
-				while (inFile.ReadString(line) != NULL)
+				if (line.GetLength() > 0)
 				{
-					if (line.GetLength() > 0)
+					count++;
+					if (start < count && count <= start + end)
 					{
-						count++;
-						if (start < count && count <= start + end)
-						{
-							lines.Add(line);
-							DebugPrint(line);
-						}
+						lines.Add(line);
+						DebugPrint(line);
 					}
-				}	
+				}
 			}
 			inFile.Close();
 
@@ -1542,7 +1524,6 @@ void CGraphDlg::OnGetMinMaxInfo(MINMAXINFO* lpMMI)
 	lpMMI->ptMinTrackSize.x = (LONG)(SIZE_X * m_ZoomRatio) + GetSystemMetrics(SM_CXFRAME) * 2;
 	lpMMI->ptMinTrackSize.y = (LONG)(SIZE_Y * m_ZoomRatio) + GetSystemMetrics(SM_CYMENU) + GetSystemMetrics(SM_CYSIZEFRAME) * 2 + GetSystemMetrics(SM_CYCAPTION);
 
-	CDHtmlDialogEx::OnGetMinMaxInfo(lpMMI);
 }
 
 void CGraphDlg::UpdateDialogSize()

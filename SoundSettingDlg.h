@@ -13,7 +13,6 @@
 
 class CSoundSettingDlg : public CDialogFx
 {
-	DECLARE_DYNCREATE(CSoundSettingDlg)
 
 	static const int SIZE_X = 488;
 	static const int SIZE_Y = 104;

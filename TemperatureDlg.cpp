@@ -12,7 +12,6 @@
 
 static CDiskInfoDlg* p;
 
-IMPLEMENT_DYNAMIC(CTemperatureDlg, CDialog)
 
 CTemperatureDlg::CTemperatureDlg(CWnd* pParent /*=NULL*/)
 	: CDialogFx(CTemperatureDlg::IDD, pParent)
@@ -216,7 +215,6 @@ void CTemperatureDlg::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
 
 	UpdateData(FALSE);
 
-	CDialogFx::OnHScroll(nSBCode, nPos, pScrollBar);
 }
 
 void CTemperatureDlg::UpdateSelectDisk(DWORD index)

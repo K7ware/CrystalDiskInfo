@@ -8,6 +8,7 @@
 #include "stdafx.h"
 #include "MainDialogFx.h"
 #include <ctime>
+#include <dwmapi.h>
 #include <UAHMenuBar.h>
 #include "UtilityFx.h"
 #include "OsInfoFx.h"
@@ -76,22 +77,10 @@ CMainDialogFx::~CMainDialogFx()
 }
 
 BEGIN_MESSAGE_MAP(CMainDialogFx, CDialogFx)
+	if (UAHWndProc(m_hWnd, uMsg, wParam, lParam, &lResult)) { return TRUE; }
 	ON_WM_WINDOWPOSCHANGING()
 	ON_WM_GETMINMAXINFO()
 END_MESSAGE_MAP()
-
-
-LRESULT CMainDialogFx::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
-{
-#if _MSC_VER > 1310
-	LRESULT lr = 0;
-	if (UAHWndProc(m_hWnd, message, wParam, lParam, &lr)) {
-		return lr;
-	}
-#endif
-
-	return CDialogFx::WindowProc(message, wParam, lParam);
-}
 
 int CALLBACK HasFontProc(ENUMLOGFONTEX* lpelfe, NEWTEXTMETRICEX* lpntme, int FontType, LPARAM lParam)
 {
@@ -479,7 +468,7 @@ void CMainDialogFx::InitMenu()
 
 	if(! FlagHitLang)
 	{
-		AfxMessageBox(_T("FATAL ERROR: Missing Language File!!"));
+		MessageBox(_T("FATAL ERROR: Missing Language File!!"), PRODUCT_NAME, MB_OK | MB_ICONEXCLAMATION);
 	}
 }
 
@@ -555,8 +544,6 @@ void CMainDialogFx::OnWindowPosChanging(WINDOWPOS * lpwndpos)
 			ShowWindow(SW_MINIMIZE);
 		}
 	}
-
-	CDialogFx::OnWindowPosChanging(lpwndpos);
 }
 
 void CMainDialogFx::OnGetMinMaxInfo(MINMAXINFO* lpMMI)
@@ -566,8 +553,6 @@ void CMainDialogFx::OnGetMinMaxInfo(MINMAXINFO* lpMMI)
 
 	lpMMI->ptMaxTrackSize.x = m_MaxSizeX;
 	lpMMI->ptMaxTrackSize.y = m_MaxSizeY;
-
-	CDialogFx::OnGetMinMaxInfo(lpMMI);
 }
 
 void CMainDialogFx::SaveWindowPosition()
@@ -894,11 +879,9 @@ void CMainDialogFx::SaveImageDlg(CImage* image)
 	path.Format(_T("%s_%04d%02d%02d%02d%02d%02d"), PRODUCT_FILENAME, st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
 
 	CString filter = _T("PNG (*.png)|*.png|BMP (*.bmp)|*.bmp||");
-	CFileDialog save(FALSE, _T(""), path, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_EXPLORER, filter);
-
-	if (save.DoModal() == IDOK)
+	if (FileDialogFx(m_hWnd, FALSE, path, filter))
 	{
-		image->Save(save.GetPathName().GetString());
+		image->Save(path.GetString());
 	}
 }
 

@@ -9,7 +9,6 @@
 
 class CHeaderCtrlFx : public CHeaderCtrl
 {
-	DECLARE_DYNAMIC(CHeaderCtrlFx)
 
 public:
 	CHeaderCtrlFx();

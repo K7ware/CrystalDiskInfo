@@ -7,6 +7,8 @@
 
 #pragma once
 
+#include <atlcoll.h>
+
 //------------------------------------------------
 // Naming Conventions
 //------------------------------------------------
@@ -23,6 +25,26 @@
 //------------------------------------------------
 // Control > Draw Control > Image > Font > Mouse > ToolTip
 // 
+
+//------------------------------------------------
+// Array
+//------------------------------------------------
+
+// Keep the signed count used by CArray and CStringArray.
+template <class TYPE>
+class CArrayFx : public CAtlArray<TYPE>
+{
+public:
+	INT_PTR GetCount() const
+	{
+		return (INT_PTR)CAtlArray<TYPE>::GetCount();
+	}
+
+	INT_PTR GetSize() const
+	{
+		return GetCount();
+	}
+};
 
 //------------------------------------------------
 // Utility Macros

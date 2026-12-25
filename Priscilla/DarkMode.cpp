@@ -6,6 +6,7 @@
 /*---------------------------------------------------------------------------*/
 
 #include "stdafx.h"
+#include <Uxtheme.h>
 #include "OsInfoFx.h"
 #include "IatHook.h"
 

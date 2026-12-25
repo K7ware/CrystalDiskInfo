@@ -11,7 +11,6 @@
 
 class CButtonFx : public CButton
 {
-	DECLARE_DYNAMIC(CButtonFx);
 
 public:
 	// Constructors
@@ -61,7 +60,6 @@ protected:
 
 	// ToolTip
 	void InitToolTip();
-	virtual BOOL PreTranslateMessage(MSG* pMsg);
 
 	// Message Map
 	DECLARE_MESSAGE_MAP()

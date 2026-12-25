@@ -203,6 +203,18 @@
     <ClInclude Include="Priscilla\CommonFx.h">
       <Filter>Prscilla</Filter>
     </ClInclude>
+    <ClInclude Include="Priscilla\ControlFx.h">
+      <Filter>Prscilla</Filter>
+    </ClInclude>
+    <ClInclude Include="Priscilla\FileFx.h">
+      <Filter>Prscilla</Filter>
+    </ClInclude>
+    <ClInclude Include="Priscilla\GdiFx.h">
+      <Filter>Prscilla</Filter>
+    </ClInclude>
+    <ClInclude Include="Priscilla\WindowFx.h">
+      <Filter>Prscilla</Filter>
+    </ClInclude>
     <ClInclude Include="Priscilla\DialogFx.h">
       <Filter>Prscilla</Filter>
     </ClInclude>

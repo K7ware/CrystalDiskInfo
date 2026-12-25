@@ -10,9 +10,17 @@
 #pragma comment(lib, "gdiplus.lib")
 #pragma comment(lib, "Shcore.lib")
 
-class CImageToast : public CWnd
+class CImageToast : public CWindowImpl<CImageToast>
 {
 public:
+    DECLARE_WND_CLASS_EX(NULL, 0, -1)
+    BEGIN_MSG_MAP(CImageToast)
+        if (uMsg == WM_TIMER) { OnTimer(wParam); return TRUE; }
+        if (uMsg == WM_ERASEBKGND) { lResult = TRUE; return TRUE; }
+        if (uMsg == WM_LBUTTONDOWN) { OnLButtonDown((UINT)wParam, CPoint(lParam)); return TRUE; }
+        if (uMsg == WM_RBUTTONDOWN || uMsg == WM_KEYDOWN) { BeginClose(); return TRUE; }
+        if (uMsg == WM_SETCURSOR) { ::SetCursor(::LoadCursor(NULL, IDC_HAND)); lResult = TRUE; return TRUE; }
+    END_MSG_MAP()
     CImageToast();
     virtual ~CImageToast();
 
@@ -26,13 +34,8 @@ public:
     void CloseNow();
 
 protected:
-    afx_msg int  OnCreate(LPCREATESTRUCT lpCreateStruct);
-    afx_msg void OnTimer(UINT_PTR nIDEvent);
-    afx_msg void OnLButtonDown(UINT nFlags, CPoint point);
-    afx_msg void OnRButtonDown(UINT nFlags, CPoint point);
-    afx_msg BOOL OnEraseBkgnd(CDC* pDC);
-    afx_msg void OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags);
-    DECLARE_MESSAGE_MAP()
+    void OnTimer(UINT_PTR nIDEvent);
+    void OnLButtonDown(UINT nFlags, CPoint point);
 
     BOOL EnsureWindowCreated();
     BOOL LoadPngToDIB(LPCWSTR path);

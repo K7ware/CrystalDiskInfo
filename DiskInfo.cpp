@@ -13,24 +13,16 @@
 #include "UtilityFx.h"
 #include "OsInfoFx.h"
 
-#include <afxole.h>
 #include <stdio.h>
 
 #ifndef safeCloseHandle
 #define safeCloseHandle(h) { if( h != NULL ) { ::CloseHandle(h); h = NULL; } }
 #endif
 
-#ifdef _DEBUG
-#define new DEBUG_NEW
-#endif
-
-// GdiplusStartupInput gdiplusStartupInput;
-
-// CDiskInfoApp
-
-BEGIN_MESSAGE_MAP(CDiskInfoApp, CWinApp)
-	ON_COMMAND(ID_HELP, &CWinApp::OnHelp)
-END_MESSAGE_MAP()
+int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR, int)
+{
+	return theApp.InitInstance();
+}
 
 // CDiskInfoApp construction
 
@@ -57,7 +49,7 @@ static BOOL IsFileExistEx(const TCHAR* path, const TCHAR* fileName);
 static BOOL RunAsRestart();
 
 // CDiskInfoApp initialization
-BOOL CDiskInfoApp::InitInstance()
+int CDiskInfoApp::InitInstance()
 {
 	// Remove current directory from DLL search order to prevent DLL hijacking
 	typedef BOOL(WINAPI* PFN_SetDllDirectory)(LPCTSTR);
@@ -74,7 +66,6 @@ BOOL CDiskInfoApp::InitInstance()
 	INITCOMMONCONTROLSEX InitCtrls = { sizeof(INITCOMMONCONTROLSEX) };
 	InitCtrls.dwICC = ICC_WIN95_CLASSES;
 	InitCommonControlsEx(&InitCtrls);
-	CWinApp::InitInstance();
 
 //	GdiplusStartup(&gdiplusToken, &gdiplusStartupInput, NULL);
 
@@ -283,54 +274,30 @@ BOOL CDiskInfoApp::InitInstance()
 	{
 		if( ! IsWindowsVersionOrGreaterFx(6, 0))
 		{
-			AfxMessageBox(_T("CrystalDiskInfo is required Administrator Privileges."));
+			::MessageBox(NULL, _T("CrystalDiskInfo is required Administrator Privileges."), PRODUCT_NAME, MB_OK | MB_ICONEXCLAMATION);
 		}
 		RunAsRestart();
 		return FALSE;
 	}
 
-	BOOL flagAfxOleInit = FALSE;
+	HRESULT hr = OleInitialize(NULL);
+	if (FAILED(hr)) { return FALSE; }
 
+	INT_PTR result;
 	if(flagEarthlight)
 	{
 		CGraphDlg dlg(NULL, defaultDisk);
-		m_pMainWnd = &dlg;
-		dlg.DoModal();
+		result = dlg.DoModal();
 	}
 	else
 	{
-		// No Server Busy Dialog!!
-  		DebugPrint(_T("AfxOleInit()"));
-		if(AfxOleInit())
-		{
-			flagAfxOleInit = TRUE;
-			DebugPrint(_T("AfxOleGetMessageFilter()->SetMessagePendingDelay"));
-			AfxOleGetMessageFilter()->SetMessagePendingDelay(60 * 1000);
-			DebugPrint(_T("AfxOleGetMessageFilter()->EnableNotRespondingDialog(FALSE)"));
-			AfxOleGetMessageFilter()->EnableNotRespondingDialog(FALSE);
-			DebugPrint(_T("AfxOleGetMessageFilter()->EnableBusyDialog(FALSE)"));
-			AfxOleGetMessageFilter()->EnableBusyDialog(FALSE);
-		}
-		else
-		{
-			DebugPrint(_T("CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);"));
-			(void)CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
-		}
-
 		CDiskInfoDlg dlg(NULL, flagStartupExit);
-		m_pMainWnd = &dlg;
-
-		BOOL flagReExec = FALSE;
 
 		DebugPrint(_T("dlg.DoModal()"));
-		if(dlg.DoModal() == RE_EXEC)
-		{
-			flagReExec = TRUE;
-		}
-
+		result = dlg.DoModal();
 		safeCloseHandle(hMutex);
 
-		if(flagReExec)
+		if(result == RE_EXEC)
 		{
 			TCHAR str[MAX_PATH];
 			::GetModuleFileName(NULL, str, MAX_PATH);
@@ -338,13 +305,8 @@ BOOL CDiskInfoApp::InitInstance()
 		}
 	}
 
-	if(! flagAfxOleInit)
-	{
-		DebugPrint(_T("CoUninitialize();"));
-		CoUninitialize();
-	}
-	/**/
-	return FALSE;
+	OleUninitialize();
+	return (int)result;
 }
 
 BOOL IsFileExistEx(const TCHAR* path, const TCHAR* fileName)
@@ -353,7 +315,7 @@ BOOL IsFileExistEx(const TCHAR* path, const TCHAR* fileName)
 	{
 		CString cstr;
 		cstr.Format(_T("Not Found \"%s\"."), fileName); 
-		AfxMessageBox(cstr);
+		::MessageBox(NULL, cstr, PRODUCT_NAME, MB_OK | MB_ICONEXCLAMATION);
 		return FALSE;
 	}
 	return TRUE;

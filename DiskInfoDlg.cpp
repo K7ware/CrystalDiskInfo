@@ -22,10 +22,6 @@
 
 #include "digitalv.h"
 
-#ifdef _DEBUG
-#define new DEBUG_NEW
-#endif
-
 // Global
 	// Task Tray
 	UINT gRegMessageId = ::RegisterWindowMessage(_T("CrystalDiskInfo"));
@@ -40,7 +36,7 @@ CDiskInfoDlg::CDiskInfoDlg(CWnd* pParent /*=NULL*/, BOOL flagStartupExit)
 {
 	DebugPrint(L"CDiskInfoDlg::CDiskInfoDlg - START");
 
-	m_Ini = ((CDiskInfoApp*)AfxGetApp())->m_Ini;
+	m_Ini = theApp.m_Ini;
 	m_OffsetX = 0;
 
 #ifdef SUISHO_AOI_SUPPORT
@@ -77,21 +73,21 @@ CDiskInfoDlg::CDiskInfoDlg(CWnd* pParent /*=NULL*/, BOOL flagStartupExit)
 	m_BackgroundName = L"Background";
 
 	m_hMenu = NULL;
-	m_hIcon = AfxGetApp()->LoadIcon(IDR_MAINFRAME);
-	m_hIconMini = AfxGetApp()->LoadIcon(IDI_MINI_ICON);
+	m_hIcon = ::LoadIcon(_AtlBaseModule.GetResourceInstance(), MAKEINTRESOURCE(IDR_MAINFRAME));
+	m_hIconMini = ::LoadIcon(_AtlBaseModule.GetResourceInstance(), MAKEINTRESOURCE(IDI_MINI_ICON));
 	m_MainIconId = gRegIconId;
 
-	m_SmartDir = ((CDiskInfoApp*)AfxGetApp())->m_SmartDir;
-//	m_GadgetDir = ((CDiskInfoApp*)AfxGetApp())->m_GadgetDir;
-	m_ExeDir = ((CDiskInfoApp*)AfxGetApp())->m_ExeDir;
-	m_AlertMailPath = ((CDiskInfoApp*)AfxGetApp())->m_AlertMailPath;
-	m_OpusDecPath = ((CDiskInfoApp*)AfxGetApp())->m_OpusDecPath;
+	m_SmartDir = theApp.m_SmartDir;
+//	m_GadgetDir = theApp.m_GadgetDir;
+	m_ExeDir = theApp.m_ExeDir;
+	m_AlertMailPath = theApp.m_AlertMailPath;
+	m_OpusDecPath = theApp.m_OpusDecPath;
 
 #ifdef SUISHO_SHIZUKU_SUPPORT
-	m_VoicePath = ((CDiskInfoApp*) AfxGetApp())->m_VoicePath;
+	m_VoicePath = theApp.m_VoicePath;
 #endif
 #ifdef SUISHO_AOI_SUPPORT
-	m_VoiceLanguage = ((CDiskInfoApp*)AfxGetApp())->m_VoiceLanguage;
+	m_VoiceLanguage = theApp.m_VoiceLanguage;
 #endif
 
 	TCHAR tempPath[MAX_PATH];
@@ -109,7 +105,7 @@ CDiskInfoDlg::CDiskInfoDlg(CWnd* pParent /*=NULL*/, BOOL flagStartupExit)
 	m_OptionDlg = NULL;
 //	m_AlarmHistoryDlg = NULL;
 
-	// Set Default Locale for CStdioFile
+	// Set Default Locale for SMART history
 	_tsetlocale(LC_ALL, _T(""));
 
 	for(int i = 0; i < 300; i++)
@@ -146,11 +142,11 @@ CDiskInfoDlg::CDiskInfoDlg(CWnd* pParent /*=NULL*/, BOOL flagStartupExit)
 	DebugPrint(L"CDiskInfoDlg::CDiskInfoDlg - CENTER");
 
 	m_ImageList.Create(16, 16, ILC_COLOR32|ILC_MASK, 3, 1);
-	m_ImageList.Add(AfxGetApp()->LoadIcon(IDI_GOOD));
-	m_ImageList.Add(AfxGetApp()->LoadIcon(IDI_GOOD_GREEN));
-	m_ImageList.Add(AfxGetApp()->LoadIcon(IDI_CAUTION));
-	m_ImageList.Add(AfxGetApp()->LoadIcon(IDI_BAD));
-	m_ImageList.Add(AfxGetApp()->LoadIcon(IDI_UNKNOWN));
+	m_ImageList.Add(::LoadIcon(_AtlBaseModule.GetResourceInstance(), MAKEINTRESOURCE(IDI_GOOD)));
+	m_ImageList.Add(::LoadIcon(_AtlBaseModule.GetResourceInstance(), MAKEINTRESOURCE(IDI_GOOD_GREEN)));
+	m_ImageList.Add(::LoadIcon(_AtlBaseModule.GetResourceInstance(), MAKEINTRESOURCE(IDI_CAUTION)));
+	m_ImageList.Add(::LoadIcon(_AtlBaseModule.GetResourceInstance(), MAKEINTRESOURCE(IDI_BAD)));
+	m_ImageList.Add(::LoadIcon(_AtlBaseModule.GetResourceInstance(), MAKEINTRESOURCE(IDI_UNKNOWN)));
 
 	m_bAdvancedDiskSearch = (BOOL)GetPrivateProfileInt(_T("Setting"), _T("AdvancedDiskSearch"), 0, m_Ini);
 	m_bWorkaroundHD204UI =  (BOOL)GetPrivateProfileInt(_T("Workaround"), _T("HD204UI"), 0, m_Ini);
@@ -320,11 +316,9 @@ void CDiskInfoDlg::OnSaveText()
 	path.Format(L"%s_%04d%02d%02d%02d%02d%02d", PRODUCT_NAME, st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond);
 
 	CString filter = L"TEXT (*.txt)|*.txt||";
-	CFileDialog save(FALSE, L"txt", path, OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT | OFN_EXPLORER, filter);
-
-	if (save.DoModal() == IDOK)
+	if (FileDialogFx(m_hWnd, FALSE, path, filter, L"txt"))
 	{
-		SaveText(save.GetPathName());
+		SaveText(path);
 	}	
 }
 
@@ -362,7 +356,7 @@ void CDiskInfoDlg::KillGraphDlg()
 
 BOOL CALLBACK EnumWindowsProc(HWND hWnd, LPARAM lParam)
 {
-	CArray<DWORD, DWORD> *id = (CArray<DWORD, DWORD>*)lParam;
+	CArrayFx<DWORD> *id = (CArrayFx<DWORD>*)lParam;
 
 	TCHAR str[1024];
 	GetWindowText(hWnd, str, 1024);
@@ -806,7 +800,7 @@ BEGIN_MESSAGE_MAP(CDiskInfoDlg, CMainDialogFx)
 	ON_COMMAND(ID_HIDE_NO_SMART_DISK, &CDiskInfoDlg::OnHideNoSmartDisk)
 	ON_COMMAND(ID_HIDE_RAID_VOLUME, &CDiskInfoDlg::OnHideRAIDVolume)
 
-	ON_MESSAGE(MY_PLAY_ALERT_SOUND, OnPlayAlertSound)
+	ON_MESSAGE(MY_PLAY_ALERT_SOUND, &CDiskInfoDlg::OnPlayAlertSound)
 	ON_BN_CLICKED(IDC_BUTTON_DISK0, &CDiskInfoDlg::OnBnClickedButtonDisk0)
 	ON_BN_CLICKED(IDC_BUTTON_DISK1, &CDiskInfoDlg::OnBnClickedButtonDisk1)
 	ON_BN_CLICKED(IDC_BUTTON_DISK2, &CDiskInfoDlg::OnBnClickedButtonDisk2)
@@ -838,7 +832,6 @@ BEGIN_MESSAGE_MAP(CDiskInfoDlg, CMainDialogFx)
 	ON_BN_CLICKED(IDC_BUTTON_COPYRIGHT, &CDiskInfoDlg::OnBnClickedButtonCopyright)
 	ON_BN_CLICKED(IDC_BUTTON_LIFE, &CDiskInfoDlg::OnBnClickedButtonLife)
 	ON_WM_SHOWWINDOW()
-	ON_WM_NCCREATE()
 END_MESSAGE_MAP()
 
 LRESULT CDiskInfoDlg::OnPlayAlertSound(WPARAM wParam, LPARAM lParam)
@@ -895,7 +888,7 @@ void CDiskInfoDlg::OnPaint()
 	{
 	//	CPaintDC dc(this);
     //  dc.DrawState(CPoint(0, 0), CSize((int)(1000 * m_ZoomRatio), (int)(1000 * m_ZoomRatio)), m_BitmapBk, DST_BITMAP);
-		CMainDialogFx::OnPaint();
+		CPaintDC dc(this);
 	}
 }
 
@@ -2700,7 +2693,6 @@ void CDiskInfoDlg::SetLabel(CStaticFx& ctrl, CString& label, CString title)
 
 void CDiskInfoDlg::OnShowWindow(BOOL bShow, UINT nStatus)
 {
-	CMainDialogFx::OnShowWindow(bShow, nStatus);
 }
 
 void CDiskInfoDlg::ShowWindowEx(int nCmdShow)

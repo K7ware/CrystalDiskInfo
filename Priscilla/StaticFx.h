@@ -11,8 +11,7 @@
 
 class CStaticFx : public CStatic
 {
-	DECLARE_DYNAMIC(CStaticFx);
-
+public:
 	enum Border
 	{
 		NO_BORDER = 0, // FALSE
@@ -20,7 +19,6 @@ class CStaticFx : public CStatic
 		UNDERLINE = 2,
 	};
 
-public:
 	// Constructors
 	CStaticFx();
 	virtual ~CStaticFx();
@@ -66,7 +64,6 @@ protected:
 
 	// ToolTip
 	void InitToolTip();
-	virtual BOOL PreTranslateMessage(MSG* pMsg);
 
 	// Message Map
 	DECLARE_MESSAGE_MAP()
